@@ -28,3 +28,23 @@ an official Flame: please report problems here. No file of the game is included.
 
 **Source:** this repository is a fork of Flame; the tag `v0.4.0` holds the source, and [docs/RELEASE_0.4.0.md](https://github.com/GeroyAnekdotov/Flame-Mod-Loader/blob/v0.4.0/docs/RELEASE_0.4.0.md) says
 how it belongs to these files. The archives "Source code" below are made by GitHub and are not needed for playing or for writing mods.
+
+## Screenshots
+
+**The Mod Manager with several active mods**
+
+![Flame Mod Manager with four enabled mods and the line "All enabled mods are compatible"](https://raw.githubusercontent.com/GeroyAnekdotov/Flame-Mod-Loader/40c0e3fcfd797798971a3fbd9afe0c053a74dfa0/docs/screenshots/1-mod-manager.png)
+
+**The actions of a mod, and the configurator of Advanced AI Overhaul (AAO)**
+
+![The menu "Actions" of a mod in front of AAO's settings window](https://raw.githubusercontent.com/GeroyAnekdotov/Flame-Mod-Loader/40c0e3fcfd797798971a3fbd9afe0c053a74dfa0/docs/screenshots/2-actions-and-aao-configurator.png)
+
+**"Loaded mods" in the game's main menu**
+
+![The list of loaded mods in the main menu of Dungeon Keeper II](https://raw.githubusercontent.com/GeroyAnekdotov/Flame-Mod-Loader/40c0e3fcfd797798971a3fbd9afe0c053a74dfa0/docs/screenshots/3-loaded-mods.png)
+
+**A Skirmish match with AAO, its Observer HUD and the Quuz HD textures**
+
+![A dungeon with HD textures and the Observer HUD in the upper right corner](https://raw.githubusercontent.com/GeroyAnekdotov/Flame-Mod-Loader/40c0e3fcfd797798971a3fbd9afe0c053a74dfa0/docs/screenshots/4-skirmish-aao-quuz-hd.png)
+
+The HD textures are the texture pack Quuz_HD by **Quuz**. AAO and Quuz_HD are separate mods and not part of these downloads.
