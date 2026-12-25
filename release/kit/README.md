@@ -1,4 +1,4 @@
-# Flame Mod Loader: developer kit 0.4.0
+# Flame Mod Loader: developer kit 0.5.0
 
 Everything needed to write a code mod for Dungeon Keeper II as a DLL of its own, which runs beside the modules of
 other authors. A module fits exactly one version of the loader: for another one it is built again.
@@ -22,7 +22,7 @@ You need:
 
    The second argument is the game folder with the loader. The DLL goes straight into its `flame\modules`, where the Mod
    Manager shows it as "added by hand". Without the argument, install the archive `build.cmd` makes with the Mod Manager.
-3. Start the game and play a Skirmish for a minute. Press F11 once, then quit the match.
+3. Start the game with "Start Game" in the Mod Manager (`DKII-DX.exe` itself opens the manager) and play a Skirmish for a minute. Press F11 once, then quit the match.
 4. Look into `flame\match_log`: there is a table with the gold, mana, creatures and land of every keeper. Open it with a
    spreadsheet program and draw a chart.
 

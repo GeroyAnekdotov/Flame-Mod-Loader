@@ -3,7 +3,7 @@
     "id": "match-log",
     "name": "Match Log",
     "version": "1.0",
-    "loader": "0.4.0",
+    "loader": "0.5.0",
     "author": "Flame Mod Loader",
     "license": "MIT",
     "description": "Writes gold, mana, creatures and land of every keeper into a table for a spreadsheet, one file for each match, in flame\\match_log. F11 sets a mark. It only reads and changes nothing in the game."

@@ -1,6 +1,6 @@
 # Contributing
 
-Reports, translations, mods and code are welcome. The project has no fixed plan after 0.4.0: what you need and bring decides.
+Reports, translations, mods and code are welcome. The project has no fixed plan: what you need and bring decides.
 
 ## Reports
 

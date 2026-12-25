@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+- **The Mod Manager opens when you start the game:** `DKII-DX.exe`, started directly, by a shortcut or by a shop, opens it with that game chosen. "Start Game" and
+  "Configure Flame" go on from there without coming back. Only one window at a time. If the manager was moved or deleted, Flame's own window opens and says so. `DKII-DX.exe` itself is not changed,
+  and after "Remove Everything" it starts the game as before. Suggested by Impboy.
+- **Create Shortcut:** a shortcut on the desktop that starts the game directly with the enabled mods, after the same checks as "Start Game". If they find something, the Mod Manager opens and says what.
+- **The main menu in high resolution:** `menu-res` can be any mode of the screen from 640x480 up. The menu keeps its layout and is drawn at that size.
+- **Configure Flame** no longer shows the resource packs, and saving there leaves them alone: the Mod Manager looks after them. Flame's own window, opened without the manager, is unchanged.
+- **Corrected:** a crash at the start of a match with the software renderer (an uninitialized field); a crash right after the start if the program that started the game had just ended (Flame took a
+  console for available that was not).
+- **For mod developers:** module interface 3 is unchanged, but modules have to be built again. Flame implements 24 more functions of the game, all of the menu and its drawing; the guide lists them.
+
 ## 0.4.0
 
 The first public release.

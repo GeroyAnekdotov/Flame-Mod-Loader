@@ -5,6 +5,7 @@
 //   flame\manager\backup        the files that were replaced, under the names they had
 //   flame\manager\kept          files of ours that somebody changed since; moved here instead of being deleted
 //   flame\manager\installed.toml  what is installed, for the list of mods in the game. Written here, never read
+//   flame\manager\program.txt  where this program is: DKII-DX.exe opens it at a plain start (Flame\src\patches\mod_manager.cpp)
 //   flame\modules\order.txt      the order in which the loader starts the modules
 //
 //   flame\settings\<id>         the player's settings of a mod. The manager makes the folder and puts in what the mod brings and the
@@ -552,6 +553,7 @@ namespace FlameModManager {
             Mods.Clear();
             foreach (string rest in new[] { "mods", "backup" }) Delete(Path.Combine(Own, rest));
             File.Delete(ListFile);
+            File.Delete(ProgramFile);
             File.Delete(StateFile);
             loaderVersion = task = "";
             RemoveEmpty(Own);
@@ -723,13 +725,29 @@ namespace FlameModManager {
 
         // ---- starting ----
 
-        /// <summary>Starts the game with the saved settings, past Flame's own window, or says why the loader would refuse to.</summary>
-        public Process Start() { return Launch(loaderWanted ? "-skip-launcher" : ""); }   // whatever else is there may not know that
+        /// <summary>Starts the game with the saved settings, past Flame's own window and past this program, or says why the loader would
+        /// refuse to. The options are those the game was started with when it opened this program.</summary>
+        public Process Start(string options = "") {
+            return Launch((options + (loaderWanted ? " -skip-launcher" : "")).Trim());   // whatever else is there may not know that
+        }
 
-        /// <summary>Opens Flame's own settings, for the window, the resolution and everything else that is not a mod's.</summary>
+        string ProgramFile { get { return Path.Combine(Own, "program.txt"); } }
+        /// <summary>From now on a plain start of the game opens the manager at this path. An older manager leaves the place to a newer one that
+        /// is still there. Without the file Flame's own launcher opens, so a failure here is no failure of anything else.</summary>
+        public void TellWhereWeAre(string program) {
+            if (!loaderWanted) return;
+            try {
+                string known = File.Exists(ProgramFile) ? File.ReadAllText(ProgramFile).Trim() : "";
+                if (known == program || (PackageVersion != "" && Manifest.CompareVersions(loaderVersion, PackageVersion) > 0 && File.Exists(known))) return;
+                File.WriteAllText(ProgramFile, program + "\r\n", new UTF8Encoding(false));
+            } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+
+        /// <summary>Opens Flame's own settings, for the window, the resolution and everything else that is not a mod's. The resource packs
+        /// are not shown there then, and saving leaves them as they are: a Flame that does not know -mod-manager shows them.</summary>
         public Process ConfigureFlame() {
             if (!loaderWanted) throw new ModError("loader.missing");
-            return Launch("-settings");
+            return Launch("-settings -mod-manager");
         }
 
         Process Launch(string arguments) {

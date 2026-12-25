@@ -1,9 +1,12 @@
 # Writing a module
 
-For the Flame Mod Loader 0.4.0, module interface 3. Start with [README.md](README.md). The complete reference is the
+For the Flame Mod Loader 0.5.0, module interface 3. Start with [README.md](README.md). The complete reference is the
 header, `sdk\include\flame_module.h`; this guide says how things hang together.
 
 **This is not a stable interface.** A module fits one exact version of the loader. With the next version, build it again.
+
+**Coming from 0.4.0:** the interface is the same, number 3. Build your module again and name `0.5.0` as the loader in `mod.json`. Two things to look at:
+[functions Flame implements now](#functions-of-the-menu), if you replace or draw in the menu, and [Testing](#testing-and-finding-mistakes), because `DKII-DX.exe` opens the Mod Manager.
 
 ## What a module is
 
@@ -169,8 +172,26 @@ and logs an error. The text of a label is in the game's own
 text encoding, not ASCII: convert with `dk2::UniToMb_convert`. The game's English fonts hold Western European
 Latin only, and a text is cut at the first character they do not have.
 
+### Functions of the menu
+
+The menu can have a higher resolution than 640x480. Everything you give the game there, positions, sizes, the mouse, is still in the coordinates of
+640x480 (or in the 2560 x 1920 layout, where a table asks for it), and the game's own drawing functions bring it to the screen. **Do not write pixels into
+the surface of the menu yourself:** they would land in the wrong place. In a match nothing has changed.
+
+For that, Flame implements these functions of the game now. A module may still replace one, but `FLAME_PREVIOUS` gives null for it, as for every
+function Flame implements:
+
+| Class | Functions, by address |
+|---|---|
+| `CGuiManager` | `sub_52BC50`, `probably_isCursorAtButton` (52BFC0), `fun_52C0A0` |
+| `CFrontEndComponent` | `CFrontEndComponent_onMouseAction` (52FBF0), `draw2dGui_0` (5334C0), `sub_536370` |
+| camera | `sub_510790`, `MyCameraState_575A00`, `CPCEngineInterface::maybe_cameraFun` (598880) |
+| pictures and text | `MySurface_static_copy` (52CF90), `static_MyDdSurfaceEx_BltWait` (5B57F0), `CursorDrawer::setCursorImage` (5DC120), `MyFontRendererBase::renderChar` (6337A0) |
+| `MyNBitTexture` | the drawing functions at 5B30C0, 5B30F0, 5B3130, 5B3170, 5B31E0, 5B3250, 5B32C0, 5B3340, 5B33C0, 5B3490 and 5B34D0 |
+
 ## Testing and finding mistakes
 
+- `DKII-DX.exe` opens the Mod Manager once it looks after the game. To start the game itself, use "Start Game" or `DKII-DX.exe -skip-launcher`, also in a debugger.
 - `host->log` lines go to Flame's console output. To see them, set `console = true` in the table `[flame]` of
   `flame\config.toml`. The loader's own lines are also in `flame\latest.log`.
 - `windowed = true` in the same table runs the game in a window, which makes debugging bearable.

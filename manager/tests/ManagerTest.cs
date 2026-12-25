@@ -553,10 +553,127 @@ namespace FlameModManager {
                 using (var process = start()) process.WaitForExit();
                 return File.Exists(told) ? File.ReadAllText(told) : "nothing";
             };
-            Check("start: without the loader the game gets no argument", run(game.Start) == folder + "|", File.ReadAllText(told));
+            Check("start: without the loader the game gets no argument", run(() => game.Start()) == folder + "|", File.ReadAllText(told));
             game.InstallLoader();
-            Check("start: the game starts past Flame's window", run(game.Start) == folder + "|-skip-launcher", File.ReadAllText(told));
-            Check("start: only Configure Flame opens the settings", run(game.ConfigureFlame) == folder + "|-settings", File.ReadAllText(told));
+            Check("start: the game starts past Flame's window", run(() => game.Start()) == folder + "|-skip-launcher", File.ReadAllText(told));
+            Check("start: with what the shortcut had", run(() => game.Start("-windowed -level=x")) == folder + "|-windowed -level=x -skip-launcher", File.ReadAllText(told));
+            Check("start: only Configure Flame opens the settings", run(game.ConfigureFlame) == folder + "|-settings -mod-manager", File.ReadAllText(told));
+        }
+
+        // The game opens the manager: how it finds it, what it says, and that there is one window.
+        static void OpenedByTheGame() {
+            string folder = NewGame(), record = Path.Combine(folder, @"flame\manager\program.txt");
+            string here = Path.Combine(work, "\u041c\u043e\u0434\u044b one", "FlameModManager.exe"), there = Path.Combine(work, "two", "FlameModManager.exe");
+            foreach (string file in new[] { here, there }) Write(Path.GetDirectoryName(file), Path.GetFileName(file), "");
+            var before = Snapshot(folder);
+            var game = new Game(folder, loader);
+            game.TellWhereWeAre(here);
+            Same("opened: a game without the loader learns nothing", before, Snapshot(folder));
+            Arrange(game);
+            game.TellWhereWeAre(here);
+            Check("opened: the game knows the manager, in UTF-8 without a mark", Encoding.UTF8.GetString(File.ReadAllBytes(record)) == here + "\r\n");
+            game.TellWhereWeAre(there);
+            Check("opened: the manager used last counts", File.ReadAllText(record).Trim() == there);
+            var older = new Game(folder, Loader("older", "0.0.1", false));
+            older.TellWhereWeAre(here);
+            Check("opened: an older manager leaves it to the newer one", File.ReadAllText(record).Trim() == there);
+            File.Delete(there);
+            older.TellWhereWeAre(here);
+            Check("opened: but not to one that is gone", File.ReadAllText(record).Trim() == here);
+            game.RemoveEverything();
+            Same("opened: nothing of it stays after removing everything", before, Snapshot(folder));
+            game.TellWhereWeAre(here);
+            Same("opened: and nothing comes back", before, Snapshot(folder));
+
+            var call = Call.Read(new[] { "-from-game", "77", folder + @"\.", "-windowed", "-name=a b" });
+            Check("opened: the call of the game is understood", call.Starter == 77 && call.Folder == folder && call.Options == "-windowed \"-name=a b\"", call.Folder + "|" + call.Options);
+            call = Call.Read(new[] { folder });
+            Check("opened: so is a folder alone", call.Starter == 0 && call.Folder == folder && call.Options == "");
+            call = Call.Read(new[] { work, "x" });
+            Check("opened: another folder is none, and nor are its options", call.Folder == "" && call.Options == "" && Call.Read(new string[0]).Folder == "");
+            foreach (string odd in new[] { "", "a b", "say \"x\"", @"c:\a b\", @"\\" + "\"", @"plain\", "tab\there" }) {
+                string told = Path.Combine(work, "odd.txt");
+                using (var process = Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "-echo " + Call.Quoted(told) + " " + Call.Quoted(odd) + " end") { UseShellExecute = false })) process.WaitForExit();
+                Check("opened: an option arrives as it was: " + odd, File.ReadAllText(told) == odd + "|end", File.ReadAllText(told));
+            }
+
+            // the game ends only after it has started the manager
+            string exe = Path.Combine(folder, Game.Executable);
+            File.Copy(Path.Combine(Environment.SystemDirectory, "ping.exe"), exe, true);
+            using (var process = Process.Start(new ProcessStartInfo(exe, "-n 2 127.0.0.1") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })) {
+                new Call { Starter = process.Id }.WaitForStarter();
+                Check("opened: the manager waits for the game that started it", process.HasExited && !game.Running);
+            }
+            new Call { Starter = 4 }.WaitForStarter();         // a process one may not wait for, and one that is gone
+            new Call { Starter = int.MaxValue }.WaitForStarter();
+
+            string name = "FlameModManager-test-" + Guid.NewGuid();
+            var heard = new List<string>();
+            bool own;
+            var first = Instance.Claim(new Call(), name, out own);
+            Check("one window: the first has it", first != null);
+            Task.Run(() => { Thread.Sleep(300); first.Listen(c => { lock (heard) heard.Add(c.Folder + "|" + c.Options + c.Reason); return !c.Start; }); });   // it is still beginning
+            var others = Enumerable.Range(0, 5).Select(i => Task.Run(() => { bool mine; return Instance.Claim(new Call { Folder = folder, Options = "\u0436", Reason = i + "" }, name, out mine) ?? (mine ? first : null); })).ToArray();
+            Task.WaitAll(others);
+            Check("one window: five more at once open none", others.All(o => o.Result == null), others.Count(o => o.Result != null));
+            Check("one window: and each is heard", heard.OrderBy(h => h).SequenceEqual(Enumerable.Range(0, 5).Select(i => folder + "|\u0436" + i)), string.Join("; ", heard));
+            Check("one window: a start it does not take is left to the caller", Instance.Claim(new Call { Folder = folder, Start = true }, name, out own) == null && own);
+            first.Dispose();
+            using (var next = Instance.Claim(new Call(), name, out own)) Check("one window: after it is closed the next one opens", next != null);
+        }
+
+        // The shortcut on the desktop, and the start it makes.
+        static void ByShortcut() {
+            string folder = NewGame(), told = Path.Combine(folder, "told.txt"), desktop = Path.Combine(work, "\u0420\u0430\u0431\u043e\u0447\u0438\u0439 \u0441\u0442\u043e\u043b"), here = Path.Combine(work, "\u041c\u043e\u0434\u044b one", "FlameModManager.exe");
+            Directory.CreateDirectory(desktop);
+            Write(Path.GetDirectoryName(here), Path.GetFileName(here), "");
+            string program, arguments, icon, other = NewGame();
+            string link = Shortcut.Create(desktop, here, folder);
+            Check("shortcut: it leads to the manager with this game", Shortcut.Read(link, out program, out arguments, out icon) && program == here && Call.Read(new[] { "-start", folder }).Folder == folder && arguments == "-start " + Call.Quoted(folder), program + " " + arguments);
+            Check("shortcut: with the icon of the game's own file", icon == Path.Combine(folder, Game.Executable) + ",0", icon);
+            Check("shortcut: made again it is the same file", Shortcut.Create(desktop, here, folder) == link && Directory.GetFiles(desktop).Length == 1);
+            string second = Shortcut.Create(desktop, here, other);
+            Check("shortcut: another game gets one of its own", second != link && Directory.GetFiles(desktop).Length == 2);
+            File.WriteAllText(link, "not a shortcut");
+            string third = Shortcut.Create(desktop, here, folder);
+            Check("shortcut: a file of somebody else stays", File.ReadAllText(link) == "not a shortcut" && third != link && third != second);
+
+            File.Copy(Process.GetCurrentProcess().MainModule.FileName, Path.Combine(folder, Game.Executable), true);
+            var game = new Game(folder, loader);
+            Func<string, Call> start = package => {
+                File.Delete(told);
+                var call = Shortcut.Start(Call.Read(new[] { "-start", folder, "-nosound" }), package, here);
+                for (int i = 0; call == null && i < 100 && (!File.Exists(told) || new Game(folder, loader).Running); ++i) Thread.Sleep(50);
+                return call;
+            };
+            var before = Snapshot(folder);
+            var answer = start(loader);
+            Check("shortcut: without the loader it installs nothing and names no game to open", answer != null && answer.Folder == "" && answer.Reason.Contains(folder) && Difference(before, Snapshot(folder)) == "", answer == null ? "started" : answer.Reason);
+            Arrange(game);
+            AddEnabled(game, ModuleZip("alpha", "alpha"));
+            var ready = Snapshot(folder);
+            answer = start(loader);
+            Check("shortcut: the game starts past Flame's window, with the options of the shortcut", answer == null && File.ReadAllText(told) == folder + "|-nosound -skip-launcher", answer == null ? File.ReadAllText(told) : answer.Reason);
+            File.Delete(told);
+            File.Delete(Path.Combine(folder, @"flame\modules\alpha.dll"));
+            answer = start(loader);
+            File.Delete(told);
+            File.Delete(Path.Combine(folder, @"flame\manager\program.txt"));
+            Check("shortcut: a missing file is put back first", answer == null);
+            Same("shortcut: and all is as it was", ready, Snapshot(folder));
+            answer = start(Loader("next", "99.0", true));
+            Check("shortcut: an update that waits does not keep the game from starting", answer == null && new Game(folder, loader).Status == LoaderStatus.Installed);
+            File.Delete(told);
+            File.Copy(Path.Combine(fixtures, @"modules\beta.dll"), Path.Combine(folder, @"flame\modules\beta.dll"));
+            File.Copy(Path.Combine(fixtures, @"modules\gamma.dll"), Path.Combine(folder, @"flame\modules\gamma.dll"));
+            answer = start(loader);
+            Check("shortcut: a conflict opens the window with the reason", answer != null && answer.Folder == folder && answer.Reason.Contains("beta") && answer.Reason.Contains("gamma") && !File.Exists(told), answer == null ? "started" : answer.Reason);
+            foreach (string file in new[] { "beta", "gamma" }) File.Delete(Path.Combine(folder, @"flame\modules\" + file + ".dll"));
+            File.WriteAllText(Path.Combine(folder, "PATCH.dll"), "somebody's own");
+            answer = start(loader);
+            Check("shortcut: a file of somebody else opens the window, which asks", answer != null && answer.Folder == folder && answer.Reason == "" && !File.Exists(told));
+            answer = Shortcut.Start(Call.Read(new[] { "-start", Path.Combine(work, "gone") }), loader, here);
+            Check("shortcut: a game that is gone is named", answer != null && answer.Folder == "" && answer.Reason.Contains("gone"));
         }
 
         // This program as a configurator: it writes down what it was told, into the player's settings of the mod.
@@ -916,6 +1033,7 @@ namespace FlameModManager {
                 File.WriteAllText("told.txt", Environment.CurrentDirectory + "|" + string.Join(" ", args));
                 return 0;
             }
+            if (args.Length > 1 && args[0] == "-echo") { File.WriteAllText(args[1], string.Join("|", args.Skip(2))); return 0; }
             string settings = Environment.GetEnvironmentVariable("FLAME_MOD_SETTINGS");
             if (settings != null) return AsConfigurator(settings);
             if (args.Length != 2 || !Directory.Exists(args[0])) { Console.WriteLine("Which fixtures? See the head of ManagerTest.cs."); return 2; }
@@ -926,7 +1044,7 @@ namespace FlameModManager {
             if (Directory.Exists(all)) Directory.Delete(all, true);
             Texts.Load("en");
             var tests = new List<KeyValuePair<string, Action>>();
-            foreach (Action test in new Action[] { WholeWay, LoaderByItself, InstalledByHand, LoaderUpdate, Conflicts, Summary, Archives, Updates, OtherFlame, Configurators, Order, FlamesSettings, Descriptions, FileInUse, GameRunning, Starting, Detection, TextKeys }) tests.Add(new KeyValuePair<string, Action>(test.Method.Name, test));
+            foreach (Action test in new Action[] { WholeWay, LoaderByItself, InstalledByHand, LoaderUpdate, Conflicts, Summary, Archives, Updates, OtherFlame, Configurators, Order, FlamesSettings, Descriptions, FileInUse, GameRunning, Starting, OpenedByTheGame, ByShortcut, Detection, TextKeys }) tests.Add(new KeyValuePair<string, Action>(test.Method.Name, test));
             for (int i = 0; i < 7; ++i) { int w = i; tests.Add(new KeyValuePair<string, Action>("CutOff " + w, () => CutOff(w))); }
             Action<KeyValuePair<string, Action>> run = test => {
                 work = Path.Combine(all, test.Key);

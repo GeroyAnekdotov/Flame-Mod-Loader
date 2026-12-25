@@ -1,4 +1,4 @@
-FLAME MOD LOADER & MOD MANAGER 0.4.0
+FLAME MOD LOADER & MOD MANAGER 0.5.0
 ========================================
 
 Several mods for Dungeon Keeper II side by side: code mods and resource packs, switched on and off with a click.
@@ -24,9 +24,20 @@ FIRST STEPS
   4. Click "Install Mod" and choose the ZIP file of a mod, or drop the file onto the list. Three examples are in the folder "mods".
   5. "Configure Flame" opens the settings of the game itself: window, resolution and more. For a window as large as the screen
      allows, write fit into "window-size" there (All options, flame).
-  6. Click "Start Game". The game starts at once, with these settings and the enabled mods.
-     The main menu then says "V1.7 Flame Mod Loader 0.4.0" at the bottom left. "Loaded mods" at the bottom right opens a list of
+  6. Click "Start Game". The game starts at once, with these settings and the enabled mods. From now on DKII-DX.exe, Steam, GOG and
+     shortcuts you already have open this program first; see STARTING THE GAME.
+     The main menu then says "V1.7 Flame Mod Loader 0.5.0" at the bottom left. "Loaded mods" at the bottom right opens a list of
      the mods and resource packs, their versions, and whether each of them is really in the game.
+
+STARTING THE GAME
+  - "Start Game" here starts the game itself.
+  - DKII-DX.exe, started in any other way (by a double click, from Steam or GOG, by a shortcut you already had), opens this program with that
+    game chosen. If the program is open already, its window comes to the front. Options of the shortcut or the shop are passed on.
+    For Steam the game has ended at that moment: what that means, and how to avoid it, is in KNOWN_LIMITATIONS.txt.
+  - "Create Shortcut", beside "Start Game", puts a shortcut on the desktop. It starts this game directly, with the mods that are enabled at that
+    time and in their order. It checks the same as "Start Game": if something is in the way, this program opens and says what it is.
+  - If you move or delete this program, DKII-DX.exe opens Flame's own small window instead and says so. "Play" there starts the game with your
+    mods. Start FlameModManager.exe once from its new place, and create the shortcut again, and all is as before.
 
 THE MOD LOADER
   The program looks after it by itself and shows its version below the folder of the game. It asks you only if
@@ -44,7 +55,8 @@ MODS
     is still running. Click it for the details.
   - The list is in the order in which the game takes the mods. Drag a row with the mouse to move it, or press Alt+Up and Alt+Down.
     Code is started from top to bottom; a mod that another one needs always stays before it. Two resource packs may bring the
-    same file. That is no mistake: the one higher in the list is used. The order can also be changed in Flame's own settings.
+    same file. That is no mistake: the one higher in the list is used. "Configure Flame" does not
+    show resource packs: they are looked after here.
   - "Actions" in the row of a mod, or a right click on it, shows what can be done with it: its settings, readme and website,
     everything known about it, enable or disable it, remove it.
   - Existing resource packs for Flame work as they are: pack the folder of the pack (the one that holds "Data") as a ZIP file.
@@ -63,10 +75,15 @@ THE EXAMPLES
   welcome.zip      greets you at the beginning of every match. "Configure" changes the text.
   my-mod.zip       the template of the developer kit. It does nothing you could see; it is there to try two mods together.
 
+RESOLUTION OF THE MAIN MENU
+  "menu-res" in "Configure Flame" (All options, flame) may be any mode of your screen now, such as 1920x1080. The menu keeps its layout and is drawn
+  sharply at that size. "game-res" is the resolution of matches; the two do not depend on each other.
+
 REMOVE
   "Remove Everything" takes the loader and all mods out and puts every file back that was replaced, also another Flame that was
   there before. What stays: settings in flame\config.toml and flame\settings, files that mods wrote themselves, and your saved games. Saved games made
   with Flame do not work in the game without Flame, nor the other way round.
+  DKII-DX.exe then starts the game as it did before. Delete a shortcut made here yourself.
   Afterwards no game is chosen; the Mod Loader comes back only if you choose the folder again.
   To be rid of this program, too, delete its folder. It remembers the folder of your game in %APPDATA%\FlameModManager.
 

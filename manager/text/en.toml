@@ -54,6 +54,14 @@ install = "&Install Mod..."
 configure = "&Configure Flame..."
 folder = "&Open Game Folder"
 remove = "Remove &Everything..."
+shortcut = "Create S&hortcut"
+
+[shortcut]
+hint = "Puts a shortcut on the desktop that starts this game directly, with the enabled mods"
+made = "The shortcut \"{name}\" is on your desktop.\n\nIt starts this game directly, with the mods that are enabled at that time. If something keeps the game from starting, this program opens and says what it is.\n\nIf you move this program to another folder, create the shortcut again."
+failed = "The shortcut could not be created: {reason}"
+blocked = "The shortcut did not start the game:\n\n{reason}"
+no_loader = "The shortcut did not start the game: the Mod Loader is not installed in this folder.\n{folder}\n\nChoose the folder in the list \"Game folder\" or with \"Browse\" to install it. Without mods, the game starts with its own DKII-DX.exe."
 
 [mods]
 name = "Mod"
@@ -107,7 +115,7 @@ configured_by = "\"Configure\" opens {mod}, which came separately. \"Remove Conf
 configurator_unfit = "{mod} was installed to configure this mod, but is made for another version of it and is not used."
 waiting = "Configurators whose mod is not installed: {mods}. \"Configure\" appears among the actions of the mod as soon as it is there. To remove one, right-click the empty part of the list."
 by_hand = "This file lies in flame\\modules and was not installed by this program. The Mod Loader loads it after the mods above. To be rid of it, delete it there."
-by_hand_pack = "This resource pack lies in flame\\resources and was not installed by this program. The game uses it, after the packs above. Configure Flame switches it off."
+by_hand_pack = "This resource pack lies in flame\\resources and was not installed by this program. The game uses it, after the packs above. To switch it off, start the game without this program and open the settings in Flame's own window (button \"S\")."
 blocked = "It cannot be enabled:"
 instead = "It can be enabled only instead of another mod:"
 problems = "This has to be solved before the game can start:"

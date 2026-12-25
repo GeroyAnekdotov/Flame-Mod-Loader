@@ -40,7 +40,7 @@ cmake --install build --component module_kit --prefix build\kit\sdk
 
 The second `cmake --build` is no mistake: Flame's build generates headers without declaring them, and only the second run sees them.
 
-**A build of your own is a different build.** The loader identifies a build by its Git revision, and modules made for the published 0.4.0 do not load
+**A build of your own is a different build.** The loader identifies a build by its Git revision, and modules made for the published release do not load
 in yours, nor the other way round. Build modules with the `sdk` folder of the same build. For mods for the published loader take the
 developer kit from the releases.
 

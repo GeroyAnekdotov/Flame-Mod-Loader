@@ -29,7 +29,7 @@ my-mod.zip
     "website": "https://example.org",
     "readme": "docs/manual.html",
     "license": "MIT",
-    "loader": "0.4.0",
+    "loader": "0.5.0",
     "requires": ["other-mod", {"id": "base-pack", "version": "2.0"}],
     "conflicts": ["rival-mod"],
     "configurator": {"entrypoint": "configurator/my_settings.exe"}

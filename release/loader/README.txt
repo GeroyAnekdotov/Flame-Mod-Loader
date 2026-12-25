@@ -1,4 +1,4 @@
-FLAME MOD LOADER 0.4.0 - the loader without the Mod Manager
+FLAME MOD LOADER 0.5.0 - the loader without the Mod Manager
 ===============================================================
 
 The Mod Manager does all of this for you. Read on only if you would rather do it by hand. You can change your mind later: the Mod
@@ -8,7 +8,10 @@ INSTALL
   1. Use a copy of the game. In it, rename the game's own PATCH.dll to PATCH.dll.original.
   2. Copy PATCH.dll and the folder "flame" from the folder "loader" of the download into the folder that holds DKII-DX.exe.
      If that folder already has a "flame" folder (Flame, or a mod built on it), use a fresh copy of the game.
-  3. Start DKII-DX.exe. The main menu says "V1.7 Flame Mod Loader 0.4.0".
+  3. Start DKII-DX.exe. The main menu says "V1.7 Flame Mod Loader 0.5.0".
+
+  DKII-DX.exe opens Flame's own small window; "Play" starts the game. Once the Mod Manager has looked after this game, DKII-DX.exe opens
+  the manager instead. "DKII-DX.exe -skip-launcher" starts the game directly, without either.
 
 MODS
   - A code mod: put its DLL into flame\modules. To remove it, delete it there.

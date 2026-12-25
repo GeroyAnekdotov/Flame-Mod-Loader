@@ -59,7 +59,7 @@ namespace FlameModManager {
         readonly Label empty = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, BackColor = SystemColors.Window, ForeColor = SystemColors.GrayText, AllowDrop = true };
         readonly TextBox details = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = SystemColors.Window };
         readonly SplitContainer split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 6 };
-        readonly Button browse, install, configureFlame, open, removeAll, start, compatibility;
+        readonly Button browse, install, configureFlame, open, removeAll, shortcut, start, compatibility;
         readonly ToolTip hint = new ToolTip();
         readonly ContextMenuStrip menu = new ContextMenuStrip();   // what can be done with the selected mod: of its button and of the right mouse button
         Image gear, arrow;
@@ -68,9 +68,13 @@ namespace FlameModManager {
         bool filling;   // the list is being filled: a check mark is not a wish of the player
         bool busy;
         string archives;   // the folder the last mod was installed from
+        string reason;  // why a shortcut could not start the game; said once the game is open here
+        Call call;      // the last start of this program that named a game, and what that game was started with
         bool declined;  // the player does not want our loader in place of the one that is there; asked again at the next opening
 
-        public MainForm(Settings settings, string package) {
+        public MainForm(Settings settings, string package, Call call) {
+            this.call = call;
+            reason = call.Reason;
             this.settings = settings;
             this.package = package;
             SuspendLayout();   // until every control is there: then all sizes, given for 96 dpi, are scaled together
@@ -88,6 +92,8 @@ namespace FlameModManager {
             open = NewButton("tools.folder", () => Process.Start("explorer.exe", "\"" + game.Folder + "\""));
             removeAll = NewButton("tools.remove", RemoveEverything);
             start = NewButton(null, StartGame);
+            shortcut = NewButton("tools.shortcut", CreateShortcut);
+            shortcut.Anchor = AnchorStyles.None;   // beside "Start Game", in the middle of its height
             start.Font = new Font(Font.FontFamily, Font.Size * 1.2f, FontStyle.Bold);
             start.Padding = new Padding(16, 6, 16, 6);
             compatibility = new Button { FlatStyle = FlatStyle.Flat, Anchor = AnchorStyles.Left | AnchorStyles.Right, Height = 34, MaximumSize = new Size(0, 34), TextAlign = ContentAlignment.MiddleLeft, ImageAlign = ContentAlignment.MiddleLeft,
@@ -116,11 +122,12 @@ namespace FlameModManager {
             var middle = new Panel { Dock = DockStyle.Fill, Padding = new Padding(11, 0, 11, 0) };
             middle.Controls.Add(split);
 
-            var bottom = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, ColumnCount = 5, Padding = new Padding(8, 4, 8, 8) };
+            var bottom = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, ColumnCount = 6, Padding = new Padding(8, 4, 8, 8) };
             bottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             bottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             bottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            bottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             bottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             languageLabel = NewLabel("window.language");
             removeAll.Anchor = AnchorStyles.Left;
@@ -128,7 +135,8 @@ namespace FlameModManager {
             bottom.Controls.Add(languageLabel, 1, 0);
             bottom.Controls.Add(languages, 2, 0);
             bottom.Controls.Add(compatibility, 3, 0);
-            bottom.Controls.Add(start, 4, 0);
+            bottom.Controls.Add(shortcut, 4, 0);
+            bottom.Controls.Add(start, 5, 0);
 
             Controls.Add(middle);
             Controls.Add(second);
@@ -156,7 +164,9 @@ namespace FlameModManager {
             foreach (Level level in Enum.GetValues(typeof(Level))) lights[level] = Light(level, (int) (18 * scale));
             install.Image = Glyph("+", (int) (16 * scale));
             configureFlame.Image = gear;
-            install.TextImageRelation = configureFlame.TextImageRelation = TextImageRelation.ImageBeforeText;
+            shortcut.Image = LinkSign((int) (16 * scale));
+            Caption(() => hint.SetToolTip(shortcut, T("shortcut.hint")));
+            install.TextImageRelation = configureFlame.TextImageRelation = shortcut.TextImageRelation = TextImageRelation.ImageBeforeText;
             list.ContextMenuStrip = empty.ContextMenuStrip = menu;
             menu.Opening += (s, e) => { FillMenu(); e.Cancel = menu.Items.Count == 0; };
             list.Resize += (s, e) => SizeColumns();
@@ -278,7 +288,43 @@ namespace FlameModManager {
             // Nothing is installed into a game the player has not chosen. A single one is offered, but not after "Remove everything";
             // of several the player takes one from the list.
             else if ((settings.Folders.Count == 0 || settings.Open != "") && found.Count == 1 && folders.Items.Count == 1 && Ask(T("window.found", "folder", found[0]))) Choose(found[0]);
+            else SayReason();
         }
+        /// <summary>The program was started once more: this window comes to the front, with the game that was named. A shortcut for the game that
+        /// is open here starts it from here. False: it is for another game, which is not this window's affair.</summary>
+        public bool Called(Call later) {
+            if (later.Start) {
+                if (game == null || !game.Folder.Equals(later.Folder, StringComparison.OrdinalIgnoreCase)) return false;
+                if (!busy && IsWindowEnabled(Handle)) {
+                    if (game.Plan().Step == LoaderStep.Repair) ToFront();   // there will be a question
+                    call = later;
+                    BeginInvoke((Action) StartGame);                        // the other program is answered first
+                    return true;
+                }
+            }
+            ToFront();
+            reason = later.Reason;
+            if (busy || !IsWindowEnabled(Handle)) return true;
+            if (later.Folder != "" && Game.IsGame(later.Folder)) {
+                call = later;
+                if (game == null || !game.Folder.Equals(later.Folder, StringComparison.OrdinalIgnoreCase)) { BeginInvoke((Action) (() => Choose(later.Folder))); return true; }
+            }
+            BeginInvoke((Action) SayReason);
+            return true;
+        }
+        void SayReason() {
+            string text = reason;
+            reason = "";
+            if (text != "") Say(text, MessageBoxIcon.Warning);
+        }
+        void ToFront() {
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            SetForegroundWindow(GetLastActivePopup(Handle));   // an open question goes first, and is not taken away
+        }
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
+        [DllImport("user32.dll")] static extern IntPtr GetLastActivePopup(IntPtr window);
+        [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr window);
+
         void Choose(string folder) {
             AddFolder(folder);
             folders.SelectedItem = folders.Items.Cast<string>().First(f => f.Equals(folder, StringComparison.OrdinalIgnoreCase));
@@ -310,6 +356,7 @@ namespace FlameModManager {
             }
             ShowGame();
             if (game != null) await Arrange();
+            SayReason();
         }
 
         void ShowGame() {
@@ -356,7 +403,7 @@ namespace FlameModManager {
             SizeColumns();
             empty.Visible = game != null && list.Items.Count == 0;
             removeAll.Enabled = game != null && game.HasTraces;
-            install.Enabled = open.Enabled = start.Enabled = game != null;
+            install.Enabled = open.Enabled = shortcut.Enabled = start.Enabled = game != null;
             configureFlame.Enabled = game != null && state != LoaderStatus.Missing;
             start.Text = T(game != null && state == LoaderStatus.Missing && game.OtherFlame ? "mods.start_plain" : "mods.start");
             ShowDetails();
@@ -484,6 +531,11 @@ namespace FlameModManager {
 
         // Brings the loader in order, without a word where nothing can be lost. False: that failed, or everything was removed.
         async Task<bool> Arrange() {
+            bool done = await PutInOrder();
+            if (game != null) game.TellWhereWeAre(Application.ExecutablePath);
+            return done;
+        }
+        async Task<bool> PutInOrder() {
             game.FollowFlame();
             for (int step = 0; step < 3; ++step) {   // a repair may be followed by an update
                 var plan = game.Plan();
@@ -531,7 +583,16 @@ namespace FlameModManager {
 
         async void StartGame() {
             if (!await Arrange()) return;   // what could not be done when the game was opened
-            Launch(game.Start);
+            Launch(() => game.Start(call.Folder.Equals(game.Folder, StringComparison.OrdinalIgnoreCase) ? call.Options : ""));
+        }
+        void CreateShortcut() {
+            try {
+                string file = Shortcut.Create(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Application.ExecutablePath, game.Folder);
+                Say(T("shortcut.made", "name", Path.GetFileNameWithoutExtension(file)));
+            } catch (Exception e) {
+                if (!(e is IOException || e is UnauthorizedAccessException || e is COMException)) throw;
+                Say(T("shortcut.failed", "reason", e.Message), MessageBoxIcon.Warning);
+            }
         }
         async void ConfigureFlame() {
             if (await Arrange()) Launch(game.ConfigureFlame);
@@ -544,7 +605,7 @@ namespace FlameModManager {
                 process.SynchronizingObject = this;
                 process.Exited += (s, e) => { process.Dispose(); AfterFlame(); };
                 process.EnableRaisingEvents = true;
-            } catch (ModError e) { Say(e.Message, MessageBoxIcon.Warning); }
+            } catch (ModError e) { ToFront(); Say(e.Message, MessageBoxIcon.Warning); }
             catch (Win32Exception e) { Say(T("start.failed", "reason", e.Message), MessageBoxIcon.Warning); }
         }
         async void AfterFlame() {
@@ -590,6 +651,18 @@ namespace FlameModManager {
                     case Level.Blocked: g.DrawLine(pen, at(0.32, 0.32), at(0.68, 0.68)); g.DrawLine(pen, at(0.32, 0.68), at(0.68, 0.32)); break;
                     default: g.DrawLine(pen, at(0.28, 0.5), at(0.72, 0.5)); break;
                 }
+            }
+            return image;
+        }
+        // a sheet with the arrow Windows puts on a shortcut
+        static Image LinkSign(int size) {
+            var image = new Bitmap(size, size);
+            Func<double, double, PointF> at = (x, y) => new PointF((float) x * (size - 1), (float) y * (size - 1));
+            using (var g = Graphics.FromImage(image)) using (var pen = new Pen(SystemColors.ControlText, size / 12f)) using (var brush = new SolidBrush(SystemColors.ControlText)) {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.DrawLines(pen, new[] { at(0.45, 0.12), at(0.1, 0.12), at(0.1, 0.9), at(0.88, 0.9), at(0.88, 0.55) });
+                g.DrawLine(pen, at(0.38, 0.62), at(0.8, 0.2));
+                g.FillPolygon(brush, new[] { at(0.58, 0.04), at(0.98, 0.04), at(0.98, 0.44) });
             }
             return image;
         }
