@@ -96,8 +96,10 @@ The program of the game is not changed for this: the Mod Loader, which it loads,
 says so and lets you play. After "Remove Everything", `DKII-DX.exe` starts the game as it did before.
 
 **With Steam,** Windows asks for the rights of an administrator at every start; that is Steam's own setting for this game. Steam regards the game as ended once the
-Mod Manager opens: it does not count the time you play, its overlay may be missing, and saved games may reach its cloud only at the next start from
-Steam. The launch option `-skip-launcher` (Properties, General) should start the game directly with your mods instead; we have not tried that in Steam itself.
+Mod Manager opens: it does not count the time you play, and saved games may reach its cloud only at the next start from Steam. With the launch option
+`-skip-launcher` (in Steam: Properties, General) it starts the game directly with your mods instead, shows it as running, counts the time and synchronizes
+saved games. The checks of the manager are then left out; to change your mods, start `FlameModManager.exe` itself. Steam's overlay does not appear in the game
+either way ([known limitations](release/common/KNOWN_LIMITATIONS.txt)).
 
 ## Mod compatibility and load order
 

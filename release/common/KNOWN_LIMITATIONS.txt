@@ -9,7 +9,8 @@ What was tested
   - Every way to start the game, with files of both editions: DKII-DX.exe directly, with the options of GOG's shortcut and with the settings Steam
     gives a game, "Start Game", "Configure Flame", the desktop shortcut, a mod that keeps the game from starting, a missing Mod Manager.
   - "Play" in Steam itself, with a real installation: Windows asks for the rights of an administrator, the Mod Manager opens with this game, and
-    "Start Game" leads to the main menu with a module loaded.
+    "Start Game" leads to the main menu with a module loaded. Also with the launch option -skip-launcher: the game starts directly, a match was
+    played with a module, and Steam shows the game as running until it ends, counts the time and synchronizes saved games.
   - The main menu at 1920x1080 in a window and at 2560x1440 on the full screen, with the software renderer and with Direct3D.
   - Skirmish matches of a few minutes, with one to five modules at the same time.
   - Modules built with three compilers of Visual Studio 2022: 14.30, 14.38 and 14.44.
@@ -19,8 +20,8 @@ What was tested
 What was not tested
   - Another computer than the developer's.
   - Finding an installation made by GOG's own installer. If yours is not found, choose its folder with "Browse".
-  - A click on "Play" in GOG Galaxy (only what it does was imitated), Steam's overlay, and the repair functions of the two shops with the Mod
-    Loader installed (only their result was imitated).
+  - A click on "Play" in GOG Galaxy (only what it does was imitated), and the repair functions of the two shops with the Mod Loader
+    installed (only their result was imitated).
   - The disc edition. The loader compares every place it would change with what it expects and refuses to start if
     something differs, so an unknown edition should end in a message, not in a crash.
   - Long matches; the campaign and My Pet Dungeon beyond their start; network play. Do not use modules in network
@@ -43,10 +44,12 @@ What the Mod Manager cannot do
 Starting the game
   - Steam tells Windows to run DKII-DX.exe as administrator, so Windows asks at every start. The Mod Manager it opens then runs as administrator,
     too, and Windows does not let you drop files onto its window: use "Install Mod".
-  - For Steam the game has ended as soon as the Mod Manager opens. Steam does not count the time you play after "Start Game", its overlay may be
-    missing, and it may not synchronize saved games with its cloud until you start the game from Steam again. To avoid that, enter -skip-launcher
-    in Steam as the launch option of the game (Properties, General): Steam should then start the game directly with your mods, without the checks
-    of the Mod Manager. This way was not tried in Steam itself.
+  - For Steam the game has ended as soon as the Mod Manager opens. Steam does not count the time you play after "Start Game", and it may not
+    synchronize saved games with its cloud until you start the game from Steam again. To avoid that, enter -skip-launcher in Steam as the launch
+    option of the game (Properties, General): Steam then starts the game directly with your mods, without the checks of the Mod Manager. To change
+    your mods, start FlameModManager.exe itself.
+  - Steam's overlay does not appear in the game. Steam did not load it into the game, which runs as administrator; in a test without these rights
+    it was loaded but still did not appear, neither with the software renderer nor with Direct3D.
   - If modules added by hand do not go together, DKII-DX.exe shows the loader's message and ends before the Mod Manager could open. Start
     FlameModManager.exe itself, or delete the module the message names.
   - A desktop shortcut leads to the Mod Manager in its present folder. If you move the program, create the shortcut again.

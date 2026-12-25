@@ -6,8 +6,8 @@ Built on 2026-12-25 with Visual Studio 2022's compiler 14.44 and the Windows SDK
 
 | File | SHA-256 |
 |---|---|
-| `FlameModLoader-0.5.0.zip`, for players | `b2e330a18b06a04ee6ebe48b55b399899a062a04f0dd8aaadd02189c4e9280a1` |
-| `FlameModLoader-0.5.0-developer-kit.zip`, for mod developers | `01b67469301ae786663c2ff0369fcfe6421fdca67a236b7df343ae5a7b6e8871` |
+| `FlameModLoader-0.5.0.zip`, for players | `49daaffde80a69d1f60276d589bc5fb21ba85fde7383a67c437ff880b57c67ec` |
+| `FlameModLoader-0.5.0-developer-kit.zip`, for mod developers | `cb56b61c5732929622edd69fea37bbf01d0d11eae02abacdb4dfeacf7c19654b` |
 
 `SHA256SUMS.txt` in the release holds the same. The archives "Source code" beside them are made by GitHub from the tag `v0.5.0`; players do not need them.
 

@@ -23,9 +23,10 @@ Dungeon Keeper II 1.7 and Windows 10 or 11. Do not use code mods in network game
 **Tested, on one computer with Windows 11:** the English GOG and Steam editions, whose program and data are the same: every way to start the game, "Play" in Steam included, short Skirmish matches with
 a large code mod and a resource pack, the menu in high resolution with the software renderer and Direct3D, "Remove Everything".
 **With Steam:** Steam regards the game as ended once the Mod Manager opens, so it does not count the time you play and may synchronize saved games with its cloud only at the next start.
-`KNOWN_LIMITATIONS.txt` says how to start the game directly.
-**Not tested:** a click on "Play" in GOG Galaxy (what it does was imitated), a game installed by GOG's own installer, Steam's
-overlay, the shops' repair functions, the disc edition, other languages, long matches, whole campaigns.
+With the launch option `-skip-launcher` (Properties, General) Steam starts the game directly with your mods and does both; tested with "Play" and a match. Steam's overlay does not appear
+in the game (`KNOWN_LIMITATIONS.txt`).
+**Not tested:** a click on "Play" in GOG Galaxy (what it does was imitated), a game installed by GOG's own installer, the
+shops' repair functions, the disc edition, other languages, long matches, whole campaigns.
 
 The programs are not signed, so Windows may warn. `SHA256SUMS.txt` holds the checksums. A code mod is a program with all your rights: install only
 mods from people you trust.
