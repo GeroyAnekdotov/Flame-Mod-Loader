@@ -1,0 +1,15 @@
+WHAT IS INSIDE, AND WHOSE IT IS
+
+Dungeon Keeper II is a game by Bullfrog Productions and Electronic Arts. This archive contains no file of the game. It is
+not made, supported or approved by them.
+
+Flame, by DiaLight - https://github.com/DiaLight/Flame
+  sdk\flame\src and sdk\flame\api are header files of Flame, revision f6e2a3d: DiaLight's description of the game's classes
+  and functions, and what Flame generates from it. sdk\lib holds two import libraries: lists of names, without code of the
+  game. All of it is the work of DiaLight and Flame's contributors. Flame's repository names no licence.
+
+Flame Mod Loader
+  sdk\include, sdk\flame_module_sdk.cmake, build.cmd, the documentation and the examples: MIT licence, see LICENSE.txt.
+
+MPEG Software Simulation Group
+  sdk\flame\mpeg2enc\vlc.h, Copyright (C) 1996. The terms are at the head of the file.

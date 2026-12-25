@@ -1,0 +1,213 @@
+# The texts of the Flame Mod Manager, in English.
+#
+# This file is also built into FlameModManager.exe: without it, or without one of its lines, the English text is shown.
+#
+# To translate the program, copy this file to <language>.toml in this folder (de.toml, ru.toml, ...) and translate the texts.
+# The program takes the language of Windows by itself; with more than one file here it also shows a list of languages.
+#
+# Rules of these files:
+#   - One text on one line:  name = "text". Save the file as UTF-8.
+#   - In a text, \n starts a new line, \" is a quotation mark and \\ is a backslash.
+#   - A word in braces, such as {file}, is filled in by the program. Keep every one of them; they may be moved inside the
+#     text. A translation that leaves one out is not used.
+#   - The sign & stands before the letter that works together with Alt. A real & is written &&.
+#   - A line that is missing, empty or not understood is shown in English.
+
+[language]
+name = "English"
+
+[window]
+title = "Flame Mod Manager {version}"
+game = "&Game folder:"
+browse = "&Browse..."
+choose_game = "Choose the folder of Dungeon Keeper II. It holds DKII-DX.exe."
+found = "Dungeon Keeper II was found in this folder:\n{folder}\n\nUse this game? The Mod Loader will be installed into it. \"Remove Everything\" brings the original files back."
+no_game = "Choose the folder of your game to begin."
+several = "Multiple game installations found. Select one above."
+select = "Select a game installation..."
+language = "&Language:"
+busy = "Working..."
+
+[loader]
+missing = "The Mod Loader is not installed in this game."
+missing_other_flame = "This game has another version of Flame. Mods need the Mod Loader in its place."
+missing_other_version = "Flame Mod Loader {version} was installed by hand. Mods need version {new_version} in its place."
+installed = "Flame Mod Loader {version} is installed."
+older_version = "Flame Mod Loader {version} is installed. Version {new_version} is available."
+newer_version = "Flame Mod Loader {version} is installed. It is newer than this program, which brings {new_version}."
+damaged = "Files of the Mod Loader or of a mod were changed or are missing."
+untested = "This edition of the game was not tested."
+update_question = "Flame Mod Loader {version} is installed in this game. Update it to version {new_version}?"
+replace_question = "This game has another version of Flame. Replace it with Flame Mod Loader {new_version}?\n\nWhatever was built into the other Flame does not work meanwhile. \"Remove Everything\" brings it back."
+update_fits = "All enabled mods work with the new version."
+update_unfit = "These mods do not work with it and will be disabled, until their authors have a version that fits:\n{mods}"
+update_unfit_by_hand = "These files were added by hand and do not work with it. The game will not start until you delete or replace them in flame\\modules:\n{files}"
+repair_question = "Something else has changed these files of the Mod Loader or of a mod:\n{files}\n\nPut the right ones back? The changed ones are kept in flame\\manager\\kept."
+remove_question = "Remove the Mod Loader and every mod from this game? Installed mods: {count}\n\nThe files of the game that were replaced are put back. Settings stay, those of the game in flame\\config.toml and those of the mods in flame\\settings, and so do files that mods wrote themselves."
+removed = "The Mod Loader and its mods were removed. The original files are back.\n\nTo use mods again, choose the folder of the game again."
+unknown = "This file was already the Mod Loader's when it was installed, so the original is not known and it was left in place:\n{files}\n\nThe repair function of GOG Galaxy or Steam, or a new installation of the game, brings the original back."
+package_missing = "The files of the Mod Loader are missing. They belong into this folder:\n{folder}\n\nUnpack the whole download again."
+disabled_by_update = "These mods were made for another version of the Mod Loader and are now disabled:\n{mods}\n\nAsk their authors for a version that fits."
+
+[tools]
+install = "&Install Mod..."
+configure = "&Configure Flame..."
+folder = "&Open Game Folder"
+remove = "Remove &Everything..."
+
+[mods]
+name = "Mod"
+order = "Order"
+version = "Version"
+kind = "Type"
+author = "Author"
+status = "Status"
+enabled = "Enabled"
+disabled = "Disabled"
+waiting = "Enabled, waits for the Mod Loader"
+unusable = "Cannot be used"
+problem = "Enabled, has a problem"
+module = "Code"
+resources = "Resource pack"
+files = "Game files"
+by_hand = "Added by hand"
+empty = "No mods yet. Choose \"Install Mod\", or drop a ZIP file here."
+actions = "Actions"
+configure = "&Configure..."
+readme = "View &README"
+website = "Visit &Website"
+information = "Mod &Information"
+enable = "&Enable"
+disable = "&Disable"
+remove_configurator = "Remove Con&figurator"
+remove = "Re&move Mod..."
+stays_above = "\"{mod}\" stays above these mods, because they need it and it has to be started before them:\n{mods}"
+no_file = "This file of \"{mod}\" is missing:\n{file}\n\nInstall the mod again."
+start = "&Start Game"
+start_plain = "&Start Game Without Mods"
+choose_archive = "Choose the archive of a mod"
+archives = "ZIP archives"
+
+[details]
+none = "Select a mod to read about it. Set or remove the check mark to enable or disable it. Drag a row to change the load order: code is started from top to bottom, and where two resource packs bring the same file, the higher one is used."
+author = "Author: {author}"
+website = "Website: {website}"
+license = "License: {license}"
+id = "Id: {id}"
+loader = "Made for Mod Loader {version}"
+folder = "Folder: {folder}"
+close = "Close"
+needs = "Needs: {mods}"
+excludes = "Does not work with: {mods}"
+replaces = "Functions of the game it replaces: {count}"
+resource_files = "Resources: {count}. The game uses them instead of its own; the originals are not touched."
+game_files = "Files for the game folder: {count}. Originals are kept and put back."
+settings = "Its settings are yours and stay when you update, disable or remove the mod. They are in {folder}."
+configured_by = "\"Configure\" opens {mod}, which came separately. \"Remove Configurator\" removes only that."
+configurator_unfit = "{mod} was installed to configure this mod, but is made for another version of it and is not used."
+waiting = "Configurators whose mod is not installed: {mods}. \"Configure\" appears among the actions of the mod as soon as it is there. To remove one, right-click the empty part of the list."
+by_hand = "This file lies in flame\\modules and was not installed by this program. The Mod Loader loads it after the mods above. To be rid of it, delete it there."
+by_hand_pack = "This resource pack lies in flame\\resources and was not installed by this program. The game uses it, after the packs above. Configure Flame switches it off."
+blocked = "It cannot be enabled:"
+instead = "It can be enabled only instead of another mod:"
+problems = "This has to be solved before the game can start:"
+warnings = "Warnings:"
+notes = "Good to know:"
+
+[compat]
+title = "Compatibility"
+no_game = "No game selected"
+checking = "Checking..."
+fine = "All enabled mods are compatible"
+nothing = "No mods enabled"
+some_unusable = "Installed mods that cannot be enabled: {count}"
+warnings = "Warnings: {count}"
+blocked = "The game cannot start safely. Problems: {count}"
+details = "Click for details"
+no_loader = "The Mod Loader is not in this game. The game starts without mods."
+unusable = "\"{mod}\" cannot be enabled. {reason}"
+
+[install]
+question = "Install {mod}?"
+by = "Author: {author}"
+warning = "This mod contains program code. It can do everything on this computer that you can. Install it only if you trust where it comes from."
+replace_question = "{old} is installed. Replace it with {new}?"
+configurator_waits = "\"{mod}\" was installed. It configures the mod \"{needed}\", which is not installed in a version that fits. \"Configure\" appears among the actions of that mod as soon as it is."
+enable_question = "\"{mod}\" was installed. Enable it now?"
+now_disabled = "\"{mod}\" was replaced, but does not fit the other mods any more and is disabled now."
+
+[enable]
+blocked = "\"{mod}\" cannot be enabled.\n\n{problems}"
+also = "\"{mod}\" needs these mods, which will be enabled too:\n{mods}\n\nContinue?"
+instead = "{problems}\n\nEnable \"{mod}\" and disable these mods instead?\n{mods}"
+dependents = "These mods need \"{mod}\" and will be disabled too:\n{mods}\n\nContinue?"
+
+[remove]
+question = "Remove \"{mod}\"?\n\nFiles it replaced are put back. Its settings stay in flame\\settings, for the case that you install it again."
+dependents = "Remove \"{mod}\"?\n\nThese mods need it and will be disabled:\n{mods}"
+with_configurator = "The configurator that came separately is removed with it: {mods}"
+configurator_question = "Remove {mod}?\n\nThe mod it configures stays as it is, and so do its settings."
+
+[configure]
+none = "\"{mod}\" has no configurator."
+missing = "The configurator of \"{mod}\" is not complete. This file is missing:\n{file}\n\nInstall the mod again."
+running = "The configurator of \"{mod}\" is still open. Close it first."
+elevation = "The configurator of \"{mod}\" asks for the rights of an administrator. It was not started: a mod does not need them."
+failed = "The configurator of \"{mod}\" could not be opened: {reason}"
+
+[start]
+problems = "The game cannot start with these mods:\n\n{problems}"
+failed = "The game could not be started: {reason}"
+
+[game]
+not_a_game = "This is not a folder of Dungeon Keeper II: {folder}\n\nThe right folder holds {file} and the folder Data."
+running = "The game or its settings window (Configure Flame) is open. Close it first."
+no_access = "Windows does not let this program write into the folder of the game:\n{folder}\n\nCopy the game to a folder of your own, for example C:\\Games, and choose that one."
+
+[change]
+undone = "That did not work, and nothing was changed: {reason}"
+half_done = "That did not work, and the folder is not in order now: {reason}\n\nClose programs that use files of the game, then start this program again. It finishes the work."
+unexpected = "Something unexpected happened: {reason}"
+
+[state]
+unreadable = "This file of the Mod Manager is damaged:\n{file}\n\nNothing was changed."
+newer = "This game was managed with a newer version of this program. Use that one.\n{file}"
+
+[check]
+requires = "\"{mod}\" needs the mod \"{needed}\"."
+requires_version = "\"{mod}\" needs the mod \"{needed}\", version {version} or newer."
+declared = "\"{mod}\" and \"{other}\" do not work together, says one of their authors."
+same_function = "\"{mod}\" and \"{other}\" change the same function of the game, and only one can: {function}"
+same_id = "\"{mod}\" and \"{other}\" hold the same module: {id}"
+same_file = "\"{mod}\" and \"{other}\" both bring the file {file}"
+same_game_file = "\"{mod}\" and \"{other}\" replace the same file of the game: {file}"
+too_many = "Too many modules: {count}. The Mod Loader takes {max} at most."
+path_too_long = "The game cannot open files with such a long path: {file}\nMove the game to a folder with a shorter name."
+overlap = "\"{mod}\" and \"{other}\" bring the same resources (files: {count}). Those of \"{mod}\" are used, because it is higher in the list."
+and_more = " and {count} more"
+
+[module]
+not_a_module = "{file} is not a module of the Flame Mod Loader."
+damaged = "{file} is damaged or not a 32-bit DLL."
+other_loader = "{file} was made for another version of the Mod Loader."
+made_for = "Its author names version {version}."
+other_compiler = "{file} was built with a compiler the Mod Loader does not support."
+
+[archive]
+not_a_zip = "{file} is not a ZIP archive, or it is damaged. Other kinds of archives (7z, RAR) have to be unpacked and packed as ZIP first."
+nothing_known = "This archive holds no mod this program knows: neither a module nor a resource pack."
+several = "This archive holds several mods and no mod.json that describes them. Pack each one into an archive of its own."
+whole_flame = "This archive holds a complete Flame of its own, not a mod. It cannot be combined with the Mod Loader."
+bad_name = "This archive holds a file name that is not allowed, and was not installed: {name}"
+too_large = "This archive is too large to be a mod."
+program = "This archive holds a program in a place where none is allowed, and was not installed: {name}"
+only_configurator = "This archive describes itself as the configurator of another mod, but holds more than that: {name}"
+no_readme = "The readme this mod names is not in the archive: {name}"
+no_configurator = "The configurator this mod names is not in the archive: {name}"
+no_program = "The configurator of this mod is not a Windows program: {name}"
+resource_layout = "The folder \"resources\" of a mod may hold only the folders Data and DK2TextureCache. This does not belong there: {name}"
+game_layout = "A mod may not replace this file: {name}"
+module = "This archive was not installed. {reason}"
+manifest_unreadable = "The description mod.json of this mod cannot be read: {reason}"
+manifest_field = "The description mod.json of this mod is wrong or incomplete at \"{field}\"."
+manifest_newer = "This mod needs a newer version of the Mod Manager (format {format})."

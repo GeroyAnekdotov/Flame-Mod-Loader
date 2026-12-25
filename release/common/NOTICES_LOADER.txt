@@ -1,0 +1,28 @@
+WHAT IS INSIDE, AND WHOSE IT IS
+
+Dungeon Keeper II is a game by Bullfrog Productions and Electronic Arts. This archive contains no file of the game. It is
+not made, supported or approved by them.
+
+Flame, by DiaLight - https://github.com/DiaLight/Flame
+  In the folder "loader": PATCH.dll, flame\Flame.dll and flame\DKII.dll are a modified build of Flame, revision f6e2a3d. Almost all of it is
+  DiaLight's work and that of Flame's contributors. Flame's repository names no licence.
+
+Flame Mod Loader
+  The changes that load modules, flame\text\en.toml, the icon and the picture of the settings window, and these texts.
+  FlameModManager.exe, its texts and the examples in "mods": MIT licence, see LICENSE.txt beside the program. FlameModManager.exe
+  contains nothing of others; it runs with the .NET Framework that is part of Windows.
+
+Compiled into the DLLs, unchanged, as Flame uses them:
+
+  Dear ImGui 1.92.3      Copyright (c) 2014-2025 Omar Cornut              MIT licence, text below
+  toml11 4.4.0           Copyright (c) 2017-now Toru Niina                MIT licence, text below
+  LodePNG 20221108       Copyright (c) 2005-2018 Lode Vandevenne          zlib licence, text below
+  CImg 3.5.3             David Tschumperle and contributors               CeCILL-C licence. This software uses CImg and is
+                         distributed with it under the CeCILL-C: http://cecill.info/licences/Licence_CeCILL-C_V1-en.html
+                         Its source: https://github.com/GreycLab/CImg (tag v.3.5.3). It comes without warranty.
+  LZMA SDK 25.01         Igor Pavlov                                      public domain
+  SHA-1 in C++           Steve Reid, Volker Diels-Grabsch and others      public domain
+  fpu_control.h          Free Software Foundation (GNU C Library)         LGPL 2.1 or later; constants and macros only
+  MPEG-2 tables (vlc.h)  MPEG Software Simulation Group, Copyright (C) 1996   free of charge, without warranty
+  C++ runtime library    Microsoft Corporation                            as part of a program built with Visual Studio
+

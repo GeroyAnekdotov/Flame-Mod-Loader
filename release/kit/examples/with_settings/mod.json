@@ -1,0 +1,11 @@
+{
+    "format": 1,
+    "id": "welcome",
+    "name": "Welcome",
+    "version": "1.0",
+    "loader": "0.4.0",
+    "author": "Flame Mod Loader",
+    "license": "MIT",
+    "description": "Greets you with a line of text at the beginning of every match. An example for mod authors: \"Configure\" opens a small program that changes the text.",
+    "configurator": {"entrypoint": "configurator/welcome_settings.exe"}
+}

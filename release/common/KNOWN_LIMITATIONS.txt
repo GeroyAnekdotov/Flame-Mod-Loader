@@ -1,0 +1,61 @@
+FLAME MOD LOADER & MOD MANAGER 0.4.0 - KNOWN LIMITATIONS
+
+What was tested
+  - The GOG and the Steam edition of Dungeon Keeper II 1.7, in English, on Windows 11. Both have the same DKII-DX.exe, with the
+    SHA-256 a5957e8c52b6dee80ddf6cc1d3ea5079aaaad4d11b40e0f067d34ff4157ce9bb, and the same game data.
+  - Finding the game: a real Steam installation; several Steam libraries and GOG installations with made-up entries.
+  - With the files of the Steam edition: installing, settings, a start by "Start Game", a short Skirmish match with a module and a
+    resource pack, saving and loading in it, "Remove Everything". The other results below come from the GOG edition.
+  - Skirmish matches of a few minutes, with one to five modules at the same time.
+  - Modules built with three compilers of Visual Studio 2022: 14.30, 14.38 and 14.44.
+  - The Mod Manager with two modules, a resource pack, a conflict and a module for another loader: install, enable, disable, one start of
+    the game, remove. After "Remove Everything" every file of the game was the original again. Interrupted changes were tested with made-up games.
+
+What was not tested
+  - Another computer than the developer's.
+  - Finding an installation made by GOG's own installer. If yours is not found, choose its folder with "Browse".
+  - Starting the game from Steam or GOG Galaxy instead of the Mod Manager, Steam's overlay, and the repair functions of the two
+    shops with the Mod Loader installed (only their result was imitated).
+  - The disc edition. The loader compares every place it would change with what it expects and refuses to start if
+    something differs, so an unknown edition should end in a message, not in a crash.
+  - Long matches; the campaign and My Pet Dungeon beyond their start; network play. Do not use modules in network
+    games: nothing checks that all players have the same ones.
+  - The speed, compared with the unmodified Flame.
+  - Other languages of the game. Windows 10 and Wine.
+  - Building modules with a complete installation of Visual Studio 2022. The three compilers were Microsoft's packages without
+    the program itself, so build.cmd's search for an installation has not found one yet. If it fails, use the "x86 Native
+    Tools Command Prompt for VS 2022" and please report it.
+  - The Visual Studio generator of CMake. Ninja and NMake were used.
+
+What the Mod Manager cannot do
+  - Archives other than ZIP. It also takes only what it knows: modules, resource packs, and files for the game folder that are not programs.
+  - See that two mods disturb each other although they replace different functions, or that a mod is badly made. It finds the same
+    function or file claimed twice, missing or outdated dependencies, conflicts an author declares, and mods for another loader.
+  - Work in a folder Windows protects ("Program Files"). Use a copy of the game elsewhere.
+  - Download or update anything.
+  - Know what a configurator of a mod does, or check the settings it writes. That is its author's affair.
+
+What the loader cannot do
+  - Two modules that replace the same function of the game exclude each other. The loader names both and stops.
+  - A module can replace functions of the game, not its variables.
+  - Every DLL in flame\modules has to be a module: a module cannot bring a helper DLL there.
+  - Modules cannot call each other.
+  - Modules are not isolated. A faulty module can crash the game or damage a saved game.
+  - A front-end wrapper that does not call what was there before it silences the modules behind it. Only
+    flame\latest.log and the console show who wraps what.
+
+Display settings
+  - If the graphics driver does not offer the resolution chosen for matches ("game-res"), the game uses 640x480 and says so only in
+    message.log. Choose one your driver offers; 1600x1200 worked here.
+  - A value in "game-res" goes before the list "Game Display mode" in Flame's window. Empty it to use the list.
+  - The main menu is reliable only at 640x480 ("menu-res"). "window-size" makes the window larger without changing the resolution.
+
+What differs from Flame f6e2a3d without any module
+  - Computer keepers of a loaded game stay the saved ones (option flame:keep-saved-keepers).
+  - The Game Speed chosen in the Skirmish lobby is remembered (option flame:keep-skirmish-speed).
+  - A crash at the edge of the map is prevented, and computer keepers call back creatures within the radius the
+    original game uses.
+  - The icon and the picture of the settings window are our own.
+  - The option flame:window-size, off unless you set it.
+  - The main menu has a button "Loaded mods" with a list. Nothing about mods is shown during a game.
+  - The program file of the game is checked before anything is changed, and a refusal says why.

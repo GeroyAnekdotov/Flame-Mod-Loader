@@ -1,0 +1,10 @@
+{
+    "format": 1,
+    "id": "my-mod",
+    "name": "Template of the developer kit",
+    "version": "1.0",
+    "loader": "0.4.0",
+    "author": "Flame Mod Loader",
+    "license": "MIT",
+    "description": "The smallest module that does something: it counts the calls of one function of the game and writes the number into the log. Nothing changes in the game."
+}
