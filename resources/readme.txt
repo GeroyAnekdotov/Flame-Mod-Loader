@@ -1,16 +1,10 @@
-Flame - partial Dungeon Keeper 2 recompilation with bug fixes
-source code: https://github.com/DiaLight/Flame
+Flame Mod Loader - a modified build of Flame by DiaLight (https://github.com/DiaLight/Flame), not an official one
 
-How to install:
-- copy `PATCH.dll` file to the game directory with replace. Dont forget to backup existing PATCH.dll from GOG
-- copy `flame` directory to the game directory
-- (optional, but recommended) copy `Data` directory with replacement to the game directory
+These are the files of the loader, without the Mod Manager. How to install them by hand: release/loader/README.txt in the source.
+
+- use a copy of the game and keep its own PATCH.dll as PATCH.dll.original
+- copy `PATCH.dll` and the directory `flame` into the directory that holds DKII-DX.exe
 - run `DKII-DX.exe` as usual
 
-The `Date` folder contains patches by Quuz for level editor
-
-If you have any bugs in the game, please describe them in the discord channel: https://discord.gg/RvrQpCFUZc or in the GitHub issues.
-It helps a lot if you include steps how to reproduce found bug
-Attaching a good test map is welcome
-If you reporting several bugs, please split them to several Discord messages / GitHub issues
-
+Modules fit one build of the loader only: those made for the published release do not load in a build of your own.
+Please report problems on the GitHub page of the Flame Mod Loader, not to DiaLight and not on Flame's issue page.

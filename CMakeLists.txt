@@ -9,7 +9,7 @@ if(NO_VCRUNTIME)
 endif()
 
 option(USE_CONFIGURE_DATE "Add configure date marker in output build")
-option(DK2_DIR "Dungeon Keeper 2 directory (for comfortable development)")
+set(DK2_DIR "" CACHE PATH "Dungeon Keeper 2 directory (required: the build reads two files of the original game)")
 
 message(STATUS "CMAKE_SYSTEM_VERSION: ${CMAKE_SYSTEM_VERSION}")
 message(STATUS "CMAKE_RC_COMPILER: ${CMAKE_RC_COMPILER}")
@@ -85,6 +85,19 @@ set(OUTPUT_VERSION "${VER_PRODUCT_NUMBER}.${VER_PRODUCT_VERSION}.${VER_BUILD_NUM
 if(CONFIGURE_DATE)
   string(APPEND OUTPUT_VERSION "-${CONFIGURE_DATE}")
 endif ()
+
+# A file of the original game the build reads. This repository has none of them: they come from the installed game.
+function(find_dk2_file OUT_VAR FILE_NAME)
+  if(NOT DK2_DIR)
+    message(FATAL_ERROR "The build reads the names of the exports of ${FILE_NAME} of the original game, which is not in this repository. "
+            "Pass the directory of your installed game: \"-DDK2_DIR=<Dungeon Keeper2 dir>\"")
+  elseif(NOT EXISTS "${DK2_DIR}/${FILE_NAME}")
+    message(FATAL_ERROR "DK2_DIR=\"${DK2_DIR}\" has no ${FILE_NAME}. It has to be the directory of Dungeon Keeper II 1.7")
+  endif()
+  file(TO_CMAKE_PATH "${DK2_DIR}/${FILE_NAME}" FOUND_FILE)
+  message(STATUS "${FILE_NAME}: ${FOUND_FILE}")
+  set(${OUT_VAR} "${FOUND_FILE}" PARENT_SCOPE)
+endfunction()
 
 add_subdirectory(module_api)
 add_subdirectory(mapping)

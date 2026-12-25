@@ -56,3 +56,15 @@ venv.bak/
 **/delinked/*.obj.map
 /tools/PEview.exe
 
+# files of the original game: they do not belong into this repository (docs/GAME_FILES.md)
+/libs/dkii_exe/DKII.EXE
+/libs/qmixer_dll/QMIXER.DLL
+/libs/weanetr_dll/WEANETR.dll
+/resources/packed_icon.ico
+/resources/PatchEditorByQuuz/
+
+# Flame Mod Loader
+/manager/build/
+/manager/tests/modules/*/build/
+/release/kit/examples/*/build/
+
