@@ -85,6 +85,7 @@ struct WelcomeWindow {
                 DDrawCompat_detected = desc.contains("DDrawCompat");
             }
         }
+        if(_data.managed_resources) _opt._hidden.emplace_back(o_altResources.path);
         if(_data.only_settings) {
             load_options();
             is_settings = true;
@@ -112,7 +113,7 @@ struct WelcomeWindow {
             _opt._options[op_Screen_Height]->changed = [this] { gameRes_updateDisplayMode(); };
 
         }
-        {
+        if(!_data.managed_resources) {
             _altRes.updateAvailable();
             _altRes.updateItems();
             _opt._options[o_altResources.path]->changed = [this] { _altRes.updateItems(); };
@@ -246,6 +247,7 @@ struct WelcomeWindow {
         ImGui::Text("Gog patch enabled: %s", _opt._options[o_gog_enabled.path]->value.bool_value ? "true" : "false");
 //        iNeedMultithreading();
 
+        if(_data.managed_resources) return;
         ImGui::SetNextItemOpen(true, ImGuiCond_Once);
         if (ImGui::CollapsingHeader(_altRes.isChanged() ? "Alternative Resources*###resources" : "Alternative Resources###resources", ImGuiTreeNodeFlags_None)) {
             _altRes.render();
@@ -339,7 +341,20 @@ struct WelcomeWindow {
         ImGui::PopStyleVar();
     }
 
+    void notice_tick() {
+        if(_data.notice.empty()) return;
+        const float width = ImGui::GetWindowSize().x, margin = 20, pad = 10;
+        const ImVec2 text = ImGui::CalcTextSize(_data.notice.c_str(), nullptr, false, width - 2 * (margin + pad));
+        const ImVec2 at = {margin, ImGui::GetWindowSize().y - 100 - text.y - 2 * pad};
+        ImGui::GetWindowDrawList()->AddRectFilled(at, {width - margin, at.y + text.y + 2 * pad}, IM_COL32(0, 0, 0, 200), 4);
+        ImGui::SetCursorPos({at.x + pad, at.y + pad});
+        ImGui::PushTextWrapPos(width - margin - pad);
+        ImGui::TextUnformatted(_data.notice.c_str());
+        ImGui::PopTextWrapPos();
+    }
+
     void main_tick() {
+        notice_tick();
         float btn_height = 60;
         static ImVec2 LocalButtonSize = {100.0f, 40.0f};
         ImGui::SetCursorPos(ImVec2{

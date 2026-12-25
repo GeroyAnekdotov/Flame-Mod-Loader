@@ -1,6 +1,7 @@
 //
 // Created by DiaLight on 19.10.2024.
 //
+#include <patches/big_resolution_fix/hires_menu.h>
 #include <patches/keep_saved_keepers.h>
 #include <patches/modules.h>
 #include <dk2/CWorld.h>
@@ -405,7 +406,7 @@ int dk2::CWorld::loadFromFile(const char *a2_savePath) {
 
 namespace dk2 {
 
-    void showAndPaint(dk2::CWorld *self, const char *path) {
+    bool showAndPaint(dk2::CWorld *self, const char *path) {
         int a1_pstatus;
         unsigned __int16 ResourceExtensionFlags = getResourceExtensionFlags();
         loadArtToSurfaceEx(
@@ -417,10 +418,15 @@ namespace dk2 {
         if (a1_pstatus >= 0) {
             self->is_surface_filled = 1;
             MyDdSurfaceEx *CurOffScreenSurf = MyWindow_instance.getCurOffScreenSurf();
+            if (patch::hires_menu::drawPicture(CurOffScreenSurf, &self->surface)) {
+                static_MyDdSurfaceEx_BltWait(&a1_pstatus, &g_primarySurf, 0, 0, CurOffScreenSurf, NULL, 0);
+                return true;
+            }
             static_MyDdSurfaceEx_BltWait(&a1_pstatus, CurOffScreenSurf, 0, 0, &self->surface, NULL, 0);
             MyDdSurfaceEx *PrimarySurf = &g_primarySurf;  // MyInputManagerCb_instance.inputSurf.v_getPrimarySurf(),  // 0079D200 &g_primarySurf
             static_MyDdSurfaceEx_BltWait(&a1_pstatus, PrimarySurf, 0, 0, &self->surface, NULL, 0);
         }
+        return self->is_surface_filled != 0;
     }
 
 }
@@ -433,6 +439,16 @@ void dk2::CWorld::showLoadingScreen() {
         if (this->is_surface_filled) return;
     }
     char Buffer[260];
+    if (patch::hires_menu::isActive()) {
+        // the game has pictures for a few sizes only: the largest one, it is fitted into the menu
+        const char *dir = MyResources_instance.playerCfg.kbLayoutId == 17 ? "LoadingScreen-Japanese" : "LoadingScreen";
+        const char *prefix = MyResources_instance.gameCfg.useFe_playMode == 3 ? "M-" : "";
+        for (const Size2i &size : {Size2i {1600, 1200}, Size2i {1024, 768}, Size2i {800, 600}, Size2i {640, 480}}) {
+            sprintf(Buffer, "%s\\%sLoadingScreen%dx%d", dir, prefix, size.w, size.h);
+            if (showAndPaint(this, Buffer)) return;
+        }
+        return;
+    }
     if (MyResources_instance.playerCfg.kbLayoutId == 17) {
         if (MyResources_instance.gameCfg.useFe_playMode == 3) {
             sprintf(Buffer, "LoadingScreen-Japanese\\M-LoadingScreen%dx%d", MyWindow_instance.dwWidth, MyWindow_instance.dwHeight);

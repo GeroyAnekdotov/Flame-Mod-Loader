@@ -19,6 +19,7 @@
 #include <dk2_globals.h>
 #include <flame_module.h>
 #include <patches/alternative_resources.h>
+#include <patches/big_resolution_fix/hires_menu.h>
 #include <patches/gui/button_id.h>
 #include <patches/logging.h>
 #include <tools/flame_loader/logging.h>
@@ -261,7 +262,10 @@ namespace {
     }
 
     // Darkens a part of the surface the front end draws its texts on, so that they can be read above the dungeon.
-    void darken(dk2::AABB area) {
+    void darken(const dk2::AABB &layout) {
+        // the texts find their way to a larger menu by themselves, these pixels are written directly
+        const RECT screen = patch::hires_menu::guiToScreen({layout.minX, layout.minY, layout.maxX, layout.maxY});
+        const dk2::AABB area {screen.left, screen.top, screen.right, screen.bottom};
         dk2::MySurface *surface = dk2::g_myRenderSurface;
         if(!surface || !surface->lpSurface || surface->lPitch <= 0) return;
         const dk2::MySurfDesc &d = surface->desc;

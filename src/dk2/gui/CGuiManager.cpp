@@ -8,6 +8,7 @@
 #include <dk2/NameCfg.h>
 #include <dk2/gui/ButtonCfg.h>
 #include <dk2/gui/CGuiManager.h>
+#include <patches/big_resolution_fix/hires_menu.h>
 
 
 namespace dk2 {
@@ -81,8 +82,9 @@ void dk2::createPanelButtons(
 
 
 int dk2::CGuiManager::createElements(WindowCfg **ppCurWinCfg, CDefaultPlayerInterface *a3_defPlayerI) {
-    this->width = MyWindow_instance.dwWidth;
-    this->height = MyWindow_instance.dwHeight;
+    const Size2i guiSize = patch::hires_menu::guiSize();
+    this->width = guiSize.w;
+    this->height = guiSize.h;
     this->pWindow_first = &this->windowListEnd;
     this->pbtn_A0 = NULL;
     this->f24 = 0;

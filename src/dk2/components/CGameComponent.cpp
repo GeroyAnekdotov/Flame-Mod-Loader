@@ -22,6 +22,7 @@
 #include "dk2/entities/CCreatureExtended.h"
 #include "dk2/math/int_float.h"
 #include "patches/micro_patches.h"
+#include "patches/big_resolution_fix/hires_menu.h"
 #include "patches/keep_saved_keepers.h"
 #include "patches/modules.h"
 #include "patches/replace_mouse_dinput_to_user32.h"
@@ -34,6 +35,7 @@
 
 dk2::CComponent *dk2::CGameComponent::mainGuiLoop() {
     patch::log::dbg("enter CGameComponent");
+    patch::hires_menu::end();  // launchGame() begins it again if the front end is shown
     GUID zero = {0};
     if (memcmp(&MyResources_instance.video_settings.deviceGuid, &zero, sizeof(GUID)) == 0) {
         MyD3DevInfo devInfo_;

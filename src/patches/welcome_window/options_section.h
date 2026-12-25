@@ -50,6 +50,7 @@ struct OptionsSection {
 
     std::vector<root_t> _roots;
     std::map<std::string, option_t*> _options;
+    std::vector<std::string> _hidden;  // paths of options that are left out: neither shown nor saved nor reset
 
     void load();
     void save();

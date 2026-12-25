@@ -166,6 +166,7 @@ namespace {
     toml_value toml_config_state;
     toml_value cmdl_state;  // command line args should not affect flame-config.toml but should affect flame_config::get_option, so keep them separate
     bool toml_changed = true;
+    std::vector<std::string> left_to_file;  // see flame_config::leave_to_file
 
     struct defined_options_t {
         std::map<std::string, std::unique_ptr<flame_config::defined_flame_option>> dict;
@@ -613,9 +614,38 @@ bool saveGameProgress_impl(toml_value &&root) {
     return false;
 }
 
+void flame_config::leave_to_file(const std::string &path) {
+    left_to_file.push_back(path);
+}
+
+// The entries of leave_to_file with their present values. An entry that is not in the file is an empty value.
+// false: the file is there but cannot be read, so nothing is known about them.
+bool readLeftToFile(std::map<std::string, toml_value> &out) {
+    if (left_to_file.empty()) return true;
+    toml_value file = toml_table{};
+    if (GetFileAttributesA(toml_config_file.c_str()) != INVALID_FILE_ATTRIBUTES) {
+        try {
+            file = toml::parse<toml_type_config>(toml_config_file);
+        } catch (const std::exception &e) {
+            std::cout << "failed to read config again: " << e.what() << std::endl;
+            return false;
+        }
+    }
+    for (auto &path : left_to_file) {
+        toml_value *cur = getOrNullToml(file, path);
+        out[path] = cur ? *cur : toml_value();
+    }
+    return true;
+}
+
 void flame_config::save() {
 //    std::cout << "[flame_config] save toml config" << std::endl;
     toml_value copy = toml_config_state;
+    std::map<std::string, toml_value> left;
+    if (!readLeftToFile(left)) return;  // still changed: the next save tries again
+    for (auto &e : left) {
+        if (!e.second.is_empty()) getOrCreateToml(copy, e.first).set(e.second);
+    }
     removeUnusedEntries(copy);
     saveGameProgress_impl(extractGameProgress(copy));
     removeEmptyNodes(copy);
@@ -627,6 +657,15 @@ void flame_config::save() {
     if (*o_hide_defaults) {
         removeUnusedAndDefaultEntries(copy, true);
         removeEmptyNodes(copy);
+    }
+    for (auto &e : left) {  // the steps above add defaults that are missing or remove those that are there
+        if (e.second.is_empty()) {
+            removeToml(copy, e.first);
+            removeEmptyNodes(copy);
+        } else if (auto loc = getOrCreateToml(copy, e.first); !loc.present()) {
+            if (*o_hide_docs) removeComments(e.second);
+            loc.set(e.second);
+        }
     }
     try {
         auto config = toml::format<toml_type_config>(copy);

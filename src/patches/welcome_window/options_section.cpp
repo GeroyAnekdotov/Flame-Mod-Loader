@@ -3,6 +3,7 @@
 //
 
 #include "options_section.h"
+#include <algorithm>
 #include "imgui.h"
 
 
@@ -32,6 +33,7 @@ void OptionsSection::load() {
     flame_config::iterateDefinedOptions([&](flame_config::defined_flame_option& opt) {
         if(opt.group == flame_config::OG_HiddenState) return;
         if(opt.group == flame_config::OG_GameProgress) return;
+        if(std::find(_hidden.begin(), _hidden.end(), opt.path) != _hidden.end()) return;
         std::string path(opt.path);
 
         root_idx_t *pRoot = nullptr;

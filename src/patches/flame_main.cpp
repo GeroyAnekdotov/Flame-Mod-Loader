@@ -27,7 +27,9 @@
 #endif
 #include "alternative_resources.h"
 #include "loaded_mods.h"
+#include "mod_manager.h"
 #include "patches/protocol_dump.h"
+#include "patches/welcome_window/alt_res_section.h"
 #include "patches/welcome_window/welcome_window.h"
 #include "patches/wine_support.h"
 #include "dk2_functions.h"
@@ -94,13 +96,21 @@ void patch::flameInit(int argc, const char **argv) {
     }
 
     // DKII-DX.EXE -settings: the settings of the launcher without the launcher and without the game, for a mod manager
+    // -mod-manager beside it: that manager looks after the resource packs. The window does not show them, and saving leaves them alone
     const bool onlySettings = cmdl::hasFlag("settings");
+    const bool managedResources = onlySettings && cmdl::hasFlag("mod-manager");
+    if(managedResources) flame_config::leave_to_file(o_altResources.path);
     auto skipLauncher = flame_config::get_cmdl_option(o_skip_launcher.path);
     if(onlySettings || skipLauncher.ty != flame_config::VT_Boolean || !skipLauncher.bool_value) {
         patch::welcome_window::welcome_data_t res;
+        if(!onlySettings && patch::mod_manager::open(res.notice)) {  // the manager takes the launcher's place
+            flameCleanup();
+            ExitProcess(0);
+        }
         res.win32_class_name = L"Flame_win32";
         res.win32_title = onlySettings ? L"DungeonKeeper 2 Flame - settings" : L"DungeonKeeper 2 Flame";
         res.only_settings = onlySettings;
+        res.managed_resources = managedResources;
         res.win32_size = {400, 600};
         patch::welcome_window::imgui_main(res);  // long blocking call
         if(!res.play) {
@@ -131,6 +141,9 @@ void patch::flameInit(int argc, const char **argv) {
     patch::original_compatible::init();
     patch::protocol_dump::init();
     patch::screen_resolution::init();
+    if (*o_gog_enabled && !patch::screen_resolution::isMenuSupportedByGog()) {
+        o_gog_enabled.set_tmp(false);  // gog offers a few display modes only
+    }
 
 #if __has_include(<dk2_research.h>)
     bug_hunter::init_keyWatcher();

@@ -10,6 +10,7 @@
 #include <dk2/network/MLDPLAY_SESSIONDESC.h>
 #include <dk2/network/protocol/NetMessage_65.h>
 #include <patches/auto_network.h>
+#include <patches/big_resolution_fix/hires_menu.h>
 #include <patches/big_resolution_fix/screen_resolution.h>
 #include <weanetr_dll/MLDPlay.h>
 #include "dk2/CListBox_ItemHeightCfg.h"
@@ -44,7 +45,8 @@ void dk2::CFrontEndComponent::showTitleScreen() {
             Buffer,
             extensionFlags);
     if ( status >= 0 ) {
-        static_MyDdSurfaceEx_BltWait(&status, this->pMyDdSurfaceEx, 0, 0, &this->titleScreen, 0, 0);
+        if (!patch::hires_menu::drawPicture(this->pMyDdSurfaceEx, &this->titleScreen))
+            static_MyDdSurfaceEx_BltWait(&status, this->pMyDdSurfaceEx, 0, 0, &this->titleScreen, 0, 0);
         MyWindow_instance.prepareScreen();
         if ( MyDdSurface_addRef(&this->titleScreen.dd_surf, 0) )
             MyDdSurface_release(&status, &this->titleScreen.dd_surf);
@@ -517,14 +519,26 @@ int dk2::CFrontEndComponent::launchGame() {
     MyWindow_instance.recreateOnPrepare = 0;
     uint32_t screenWidth = 640u;
     uint32_t screenHeight = 480u;
-    patch::screen_resolution::patchMenuWindowResolution(screenWidth, screenHeight);
-    if (!MyWindow_instance.prepareScreenEx(
-               screenWidth, screenHeight,
+    // the pictures of the 2d front end exist for 640x480 only
+    if (!MyResources_instance.gameCfg.useFe2d_unk1)
+        patch::screen_resolution::patchMenuWindowResolution(screenWidth, screenHeight);
+    auto prepareMenuScreen = [this](uint32_t width, uint32_t height) {
+        return MyWindow_instance.prepareScreenEx(
+               width, height,
                MyResources_instance.video_settings.display_bitnes,
                MyResources_instance.video_settings.isWindowed,
                this->isUseFe3d != 1,
                this->isUseFe3d == 1
-               )) return 0;
+               );
+    };
+    if (!prepareMenuScreen(screenWidth, screenHeight)) {
+        if (screenWidth == 640 && screenHeight == 480) return 0;
+        patch::log::err("menu resolution %dx%d is not available. falling back to 640x480", screenWidth, screenHeight);
+        screenWidth = 640;
+        screenHeight = 480;
+        if (!prepareMenuScreen(screenWidth, screenHeight)) return 0;
+    }
+    patch::hires_menu::begin((int) screenWidth, (int) screenHeight);
     this->pMyDdSurfaceEx = MyWindow_instance.getCurOffScreenSurf();
     int status;
     MyDdSurfaceEx_fillWithColor(
@@ -558,7 +572,7 @@ int dk2::CFrontEndComponent::launchGame() {
     }
     CWorld_instance.showLoadingScreen();
     CWorld_instance.releaseSurface();
-    RECT v16_rect{12, 435, 201, 473};
+    RECT v16_rect = patch::hires_menu::guiToScreen({12, 435, 201, 473});
     MyDdSurfaceEx_fillWithColor(
         &status, MyWindow_instance.getCurOffScreenSurf(), &v16_rect,
         Bgraf {0, 0, 0, 0xFF, 0}, 0

@@ -118,6 +118,9 @@ namespace flame_config {
     void load(std::string &file);
     void save();
     bool changed();
+    // From now on save() leaves this entry as the file has it at that moment, also when it is not there:
+    // another program looks after it.
+    void leave_to_file(const std::string &path);
     std::string shortDump();
 
     enum OptionGroup {

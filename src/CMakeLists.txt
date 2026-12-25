@@ -147,11 +147,14 @@ add_library(${TARGET} SHARED
         patches/show_wireframe.cpp
         patches/alternative_resources.cpp
         patches/loaded_mods.cpp
+        patches/mod_manager.cpp
         ${CMAKE_HOME_DIRECTORY}/tools/flame_loader/text.cpp  # the reader of flame/text, for the texts of patches/loaded_mods.cpp
 
         patches/big_resolution_fix/expand_surf_idx_array.cpp
         patches/big_resolution_fix/big_resolution_fix.cpp
         patches/big_resolution_fix/screen_resolution.cpp
+        patches/big_resolution_fix/hires_menu.cpp
+        patches/big_resolution_fix/hires_menu_hooks.cpp
 
         patches/gui/main/main_layout.cpp
         patches/gui/main/single_player/btn_custom_campaign.cpp

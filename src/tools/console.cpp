@@ -69,11 +69,21 @@ bool attachConsole() {
     return true;
 }
 
+// AttachConsole also answers "access denied" when the parent process is just ending, and then there is no console.
+// Reopening stdout on it would leave a closed stream behind, and the next printf would end the game.
+bool hasConsole() {
+    HANDLE console = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    if(console == INVALID_HANDLE_VALUE) return false;
+    CloseHandle(console);
+    return true;
+}
+
 bool initConsole(bool alloc) {
     if(g_consoleInitialized) return true;
-    if(!attachConsole()) {
+    if(!attachConsole() || !hasConsole()) {
         if(!alloc) return false;
         AllocConsole();
+        if(!hasConsole()) return false;
     }
 
     freopen_s((FILE**)stdout, "CONOUT$", "w", stdout);
