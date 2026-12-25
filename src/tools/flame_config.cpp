@@ -264,7 +264,8 @@ void updateDefinedComments(toml_value &root) {
         " Warning: this config is controlled by Flame and DKII",
         " Comments/docs is rewrite every config save. Any manual changes to comments will be erased",
         " if you want edit/add docs to values, please edit them in the the Flame source code",
-        " Extra sections and values not controlled by Flame and DKII will be erased",
+        " Extra sections and values not controlled by Flame and DKII will be erased,",
+        " except [modules.<id>]: the settings of a module are kept while it is not installed",
         " You can made one-time change to any value in config by command line arguments. Use -h for help"
     };
 }
@@ -390,6 +391,11 @@ void mergeOptions(toml_value &dst, toml_value &src) {
         }
     }
 }
+// A setting of a module that is not loaded now: see flame_config::modules_root
+bool isModuleEntry(const std::string &path) {
+    static const std::string prefix = std::string(flame_config::modules_root) + ":";
+    return path.starts_with(prefix);
+}
 void removeUnusedEntries(toml_value &root) {
     if (!root.is_table()) return;
     auto values = flatten(root);
@@ -399,11 +405,12 @@ void removeUnusedEntries(toml_value &root) {
     }
     for (auto &e : values) {
         if (e.first == "version") continue;
+        if (isModuleEntry(e.first)) continue;
         printf("[warning] remove unused config entry %s\n", e.first.c_str());
         e.second.remove();
     }
 }
-void removeUnusedAndDefaultEntries(toml_value &root) {
+void removeUnusedAndDefaultEntries(toml_value &root, bool keepModuleEntries = false) {
     if (!root.is_table()) return;
     auto values = flatten(root);
     for (auto &e : defined_options().dict) {
@@ -419,6 +426,7 @@ void removeUnusedAndDefaultEntries(toml_value &root) {
     }
     for (auto &e : values) {
         if (e.first == "version") continue;
+        if (keepModuleEntries && isModuleEntry(e.first)) continue;
         e.second.remove();
     }
 }
@@ -617,7 +625,7 @@ void flame_config::save() {
         updateDefinedComments(copy);
     }
     if (*o_hide_defaults) {
-        removeUnusedAndDefaultEntries(copy);
+        removeUnusedAndDefaultEntries(copy, true);
         removeEmptyNodes(copy);
     }
     try {

@@ -13,6 +13,7 @@
 namespace patch::log {
 
     void dbg(const char *format, ...);
+    bool debugEnabled();  // the option flame:logging:debug
 
     void spmsg(const char *format, ...);
 

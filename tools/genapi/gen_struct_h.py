@@ -107,7 +107,7 @@ def format_struct_h(
           name = f"v_{name}"
           cmt = "// " if is_super else ""
           suffix = f"  // = {vtable_values[offs // 4]:08X}" if vtable_values else ""
-          yield f"/*{offs:-3X}*/ {cmt}virtual {format_function(fun_t, name)};{suffix}"
+          yield f"/*{offs:-3X}*/ {cmt}{NOINLINE}virtual {format_function(fun_t, name)};{suffix}"
           if not struct.is_union:
             offs += field.type.get_size()
         if not struct.is_union and offs != struct.vtable.size:
@@ -123,22 +123,22 @@ def format_struct_h(
           name = name[len(struct.name) + 1:]
         name = format_function_name(name)
         if fun_t.cxx is sgmap.CxxFunType.Regular:
-          yield f"/*{glob.va:08X}*/ {format_function(fun_t, name)};"
+          yield f"/*{glob.va:08X}*/ {NOINLINE}{format_function(fun_t, name)};"
         elif fun_t.cxx is sgmap.CxxFunType.Constructor:
           args = [format_type(arg) for arg in fun_t.args]
           assert fun_t.declspec == sgmap.Declspec.Thiscall
           args = args[1:]
-          yield f"/*{glob.va:08X}*/ {struct_name}({', '.join(args)});  // constructor"
+          yield f"/*{glob.va:08X}*/ {NOINLINE}{struct_name}({', '.join(args)});  // constructor"
         elif fun_t.cxx is sgmap.CxxFunType.Destructor:
-          yield f"/*{glob.va:08X}*/ ~{struct_name}();  // destructor"
+          yield f"/*{glob.va:08X}*/ {NOINLINE}~{struct_name}();  // destructor"
         elif fun_t.cxx is sgmap.CxxFunType.CopyConstructor:
-          yield f"/*{glob.va:08X}*/ {struct_name}(const {struct_name}&);  // copy constructor"
+          yield f"/*{glob.va:08X}*/ {NOINLINE}{struct_name}(const {struct_name}&);  // copy constructor"
         elif fun_t.cxx is sgmap.CxxFunType.MoveConstructor:
-          yield f"/*{glob.va:08X}*/ {struct_name}({struct_name}&&);  // move constructor"
+          yield f"/*{glob.va:08X}*/ {NOINLINE}{struct_name}({struct_name}&&);  // move constructor"
         elif fun_t.cxx is sgmap.CxxFunType.CopyAssign:
-          yield f"/*{glob.va:08X}*/ {struct_name}& operator=(const {struct_name}& x);  // copy assignment"
+          yield f"/*{glob.va:08X}*/ {NOINLINE}{struct_name}& operator=(const {struct_name}& x);  // copy assignment"
         elif fun_t.cxx is sgmap.CxxFunType.MoveAssign:
-          yield f"/*{glob.va:08X}*/ {struct_name}& operator=({struct_name}&&);  // move assignment"
+          yield f"/*{glob.va:08X}*/ {NOINLINE}{struct_name}& operator=({struct_name}&&);  // move assignment"
         else:
           raise Exception()
       yield empty_line

@@ -2,6 +2,7 @@
 // Created by DiaLight on 2/4/2026.
 //
 
+#include <patches/modules.h>
 #include "dk2_globals.h"
 #include "dk2_functions.h"
 #include "dk2_memory.h"
@@ -237,6 +238,11 @@ int dk2::MyGameSession::tick(int a2_isNeedBlt) {
                 DWORD v25 = getTimeMs();
                 unsigned int v26 = this->pWorld->v_tick(&actions);
                 unsigned int v27 = getTimeMs() - v25;
+                // hook::WORLD_TICK
+                if (patch::modules::listening(FLAME_EVENT_WORLD_TICK)) {
+                    FlameWorldTick worldTick = {sizeof(FlameWorldTick), this, (uint32_t) this->pWorld->getGameTick()};
+                    patch::modules::fire(FLAME_EVENT_WORLD_TICK, &worldTick);
+                }
                 if (v27 > GameSession_worldHighestTickTime)
                     GameSession_worldHighestTickTime = v27;
                 if (v27 > 25) {

@@ -4,6 +4,9 @@ import replace_structs
 
 AUTO_OFFS = 60
 empty_line = "// " + "-" * (AUTO_OFFS - 5)
+# Module seam: a game function keeps one entry point in Flame's own implementation of it too. The loader
+# redirects that entry when a module takes the function over; a copy inlined into a caller would escape it.
+NOINLINE = "__declspec(noinline) "
 
 
 def camel_to_snake(name):

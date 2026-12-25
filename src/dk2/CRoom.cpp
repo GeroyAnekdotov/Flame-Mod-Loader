@@ -388,11 +388,3 @@ int dk2::CPlayer::destroyRoom(int a2_x, int a3_y, int a4_bool) {
     }
     return 1;
 }
-
-const char *CRoom_typeId_toString(int ty) {
-    switch (ty) {
-#define _CRoom_typeId_toString(id, pascalName) case CRoom_typeId_##pascalName: return #pascalName;
-        CRoom_types(_CRoom_typeId_toString)
-    }
-    return "Unknown";
-}

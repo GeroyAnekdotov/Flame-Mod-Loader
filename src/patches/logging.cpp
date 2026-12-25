@@ -12,6 +12,7 @@ flame_config::define_flame_option<bool> o_log_debug(
     "Flame debug logging",
     true
 );
+bool patch::log::debugEnabled() { return o_log_debug.get(); }
 void patch::log::dbg(const char *format, ...) {
     if (!o_log_debug.get()) return;
     va_list args;

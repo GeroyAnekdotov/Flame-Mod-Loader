@@ -109,6 +109,11 @@ namespace flame_config {
     flame_value get_cmdl_option(const std::string &path);
     void set_tmp_option(const std::string &path, flame_value value);
 
+    // Options of modules live below this root: [modules.<module id>]. Flame has no option of its own
+    // there, and an entry there that no loaded module declares is kept in the file: the settings of a
+    // module that is switched off or removed for a while are not lost.
+    inline constexpr const char *modules_root = "modules";
+
     void help();
     void load(std::string &file);
     void save();

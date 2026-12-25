@@ -8,6 +8,7 @@
 #include "LoadedModules.h"
 #include "win32_gui_layout.h"
 #include "patches/game_version_patch.h"
+#include <flame_loader_info.h>
 #include <Windows.h>
 #include <TlHelp32.h>
 #include <cstdio>
@@ -349,6 +350,7 @@ void formatHeader(std::stringstream &ss, FILETIME &timestamp) {
     if(auto *ver = patch::game_version_patch::getFileVersion()) version = ver;
     std::replace(version.begin(), version.end(), '\n', ' ');
     ss << "version: " << version << std::endl;
+    ss << "Flame Mod Loader " FLAME_LOADER_VERSION ", based on Flame " FLAME_LOADER_BASE ". " FLAME_LOADER_REPORT << std::endl;
     std::string commandLine = wide_string_to_string(GetCommandLineW());
     int pos = ci_find_substr<std::string>(commandLine, ".exe");
     if(pos != -1) commandLine = commandLine.substr(pos);
@@ -645,6 +647,10 @@ void displayCrashMessage() {
     std::stringstream ss;
     ss << "The Dungeon Keeper 2 process has crashed" << std::endl;
     ss << "But! Flame has collected crash info in the text file" << std::endl;
+    ss << std::endl;
+    ss << "This is Flame with the Mod Loader " FLAME_LOADER_VERSION ", not an official Flame." << std::endl;
+    ss << FLAME_LOADER_REPORT << std::endl;
+    ss << std::endl;
 
     char exeDir[MAX_PATH];
     GetCurrentDirectoryA(MAX_PATH, exeDir);

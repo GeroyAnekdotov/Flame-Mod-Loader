@@ -9,6 +9,7 @@
 #include <dk2/gui/ButtonCfg.h>
 #include <dk2/gui/WindowCfg.h>
 #include "main_layout.h"
+#include <patches/loaded_mods.h>
 
 namespace {
     std::vector<dk2::ButtonCfg> buttons;
@@ -54,6 +55,8 @@ dk2::WindowCfg *Main_Main_layout() {
         BT_CClickButton, 5, 0, dk2::CButton_handleLeftClick_538000, NULL, 0, 0, 0x00000001, 0x00050008, 0,
         628, 1568, 1304, 172, 0, 0, 1304, 172, 0, NULL, dk2::CClickButton_render_532670, NULL, 28, 00000005, 0x00040002, 32
     };
+
+    buttons.emplace_back() = patch::loaded_mods::Main_btn();
 
     buttons.emplace_back() = EngOfButtonList;
 

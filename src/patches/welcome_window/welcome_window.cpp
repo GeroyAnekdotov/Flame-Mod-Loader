@@ -85,6 +85,10 @@ struct WelcomeWindow {
                 DDrawCompat_detected = desc.contains("DDrawCompat");
             }
         }
+        if(_data.only_settings) {
+            load_options();
+            is_settings = true;
+        }
     }
 
     void load_options() {
@@ -294,6 +298,11 @@ struct WelcomeWindow {
         }
     }
 
+    void close_settings() {
+        if(_data.only_settings) done = true;
+        else is_settings = false;
+    }
+
     void settings_bottom_tick() {
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.f, 8.f));
         static float MaxWidth = 0;
@@ -302,7 +311,7 @@ struct WelcomeWindow {
             if(ImGui::Button(_opt.isChanged() ? "Ok*###ok" : "Ok###ok", {MaxWidth, 0})) {
                 // save changes
                 _opt.save();
-                is_settings = false;
+                close_settings();
             }
             NewMaxWidth = std::max(NewMaxWidth, ImGui::GetItemRectSize().x);
         }
@@ -321,7 +330,7 @@ struct WelcomeWindow {
             const float ItemSpacing = ImGui::GetStyle().ItemSpacing.x;
             ImGui::SameLine(ImGui::GetWindowWidth() - ItemSpacing - LocalButtonWidth);
             if(ImGui::Button("Cancel", {MaxWidth, 0})) {
-                is_settings = false;
+                close_settings();
             }
             LocalButtonWidth = ImGui::GetItemRectSize().x;  // Get the actual width for next frame.
             NewMaxWidth = std::max(NewMaxWidth, ImGui::GetItemRectSize().x);

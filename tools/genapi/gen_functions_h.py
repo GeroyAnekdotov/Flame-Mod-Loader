@@ -50,7 +50,7 @@ def format_functions_h(globals: list[sgmap.Global]):
       fun_t = glob.type  # type: sgmap.FunctionType
       suffix = "  // assembly" if fun_t.declspec is sgmap.Declspec.Assembly else ''
       name = format_function_name(glob.name)
-      yield f"/*{glob.va:08X}*/ {format_function(fun_t, name)};{suffix}"
+      yield f"/*{glob.va:08X}*/ {NOINLINE}{format_function(fun_t, name)};{suffix}"
     yield f"}}  // namespace dk2"
   yield from map(format_autogen_line, format_h_body())
 

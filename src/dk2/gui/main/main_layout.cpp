@@ -2,6 +2,7 @@
 // Created by DiaLight on 4/3/2025.
 //
 
+#include <patches/modules.h>
 #include <dk2/gui/WindowCfg.h>
 #include "main_layout.h"
 
@@ -9,6 +10,7 @@
 #include <vector>
 #include <dk2/button/button_types.h>
 #include <patches/gui/main/single_player/win_custom_campaign.h>
+#include <patches/loaded_mods.h>
 
 
 namespace {
@@ -114,7 +116,12 @@ dk2::WindowCfg **main_layout() {
         windows.emplace_back(patch::custom_campaign::SinglePlayer_CustomCampaign_layout()); // 50
     }
 
+    windows.emplace_back(patch::loaded_mods::Main_LoadedMods_layout()); // 51
+
     windows.emplace_back(&Main_endOfList_WinCfg);
+
+    // hook::FRONTEND_LAYOUT: the tables are complete; modules wrap functions of buttons (FlameHost::frontend_wrap)
+    patch::modules::frontendLayout((void **) windows.data());
 
     return windows.data();
 }

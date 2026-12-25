@@ -55,13 +55,28 @@ configure_file(
 
 add_library(${TARGET} SHARED
         main.cpp
+        modules.cpp
+        executable.cpp
+        text.cpp
         dependency_injection.cpp
         Symbol.cpp
         logging.cpp
         ${RESOURCES_FILE}
 )
 set_source_files_properties(${RESOURCES_FILE} OBJECT_DEPENDS ${FLAME_RESOURCES_BIN})
-target_link_libraries(${TARGET} PRIVATE lzma2 references)
+target_link_libraries(${TARGET} PRIVATE lzma2 references flame_module_api)
+
+# The loader's texts for the player. text/en.toml is built into PATCH.dll byte for byte, as what the
+# loader shows when a file is missing, and installed as flame\text\en.toml, where it can be changed.
+set(LOADER_TEXT ${CMAKE_CURRENT_LIST_DIR}/text/en.toml)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${LOADER_TEXT})
+file(READ ${LOADER_TEXT} LOADER_TEXT_BYTES HEX)
+string(REGEX REPLACE "(................................)" "\\1\n" LOADER_TEXT_BYTES "${LOADER_TEXT_BYTES}")
+string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," LOADER_TEXT_BYTES "${LOADER_TEXT_BYTES}")
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/text_en.inc.new "${LOADER_TEXT_BYTES}\n")
+configure_file(${CMAKE_CURRENT_BINARY_DIR}/text_en.inc.new ${CMAKE_CURRENT_BINARY_DIR}/text_en.inc COPYONLY)
+target_include_directories(${TARGET} PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+install(FILES ${LOADER_TEXT} DESTINATION "flame/text")
 
 set(OUTPUT_NAME "PATCH")
 target_compile_definitions(${TARGET} PRIVATE BELIKE_DDRAW=1)  # aka PATCH.dll

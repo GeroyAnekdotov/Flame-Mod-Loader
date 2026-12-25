@@ -190,7 +190,9 @@ namespace dk2 {
 
                 int sqrX = (uint64_t) (deltaX * (__int64) deltaX) >> 12;
                 int sqrY = (uint64_t) (deltaY * (__int64) deltaY) >> 12;
-                int sqrR = (radius * radius) >> 12;
+                // the machine code compares with 0x19000 (004FE166), 25 << 12; a right shift would make the radius 0,
+                // and no creature would ever be called back
+                int sqrR = (radius * radius) << 12;
                 bool inRadius = (sqrY + sqrX) < sqrR;
 
                 uint32_t dataFlags = i_creature->creatureData->flags;

@@ -1,6 +1,8 @@
 //
 // Created by DiaLight on 19.10.2024.
 //
+#include <patches/keep_saved_keepers.h>
+#include <patches/modules.h>
 #include <dk2/CWorld.h>
 #include <dk2/entities/CActionPoint.h>
 #include <dk2/entities/CCreature.h>
@@ -266,6 +268,24 @@ int dk2::CWorld::WorldTrigger_cpp_519F90(__int16 a2_heroPartyIdx, int a3_actionP
     return spawnWholeParty(this, (uint8_t) a2_heroPartyIdx, a3_actionPointId, (uint8_t) a4_bool);
 }
 
+// Does the tile under a position carry the solid bit (0x08) of the map's navigation byte. The original reads the
+// byte without testing the position: an effect that spawns a child beyond the map's edge (004352A6) makes it read
+// outside the array, and the game crashes at 005090E4 when that memory is not there (found by the author of a mod on the
+// map Bottleneck). With the guard a position outside the map is solid, like the map's own border.
+uint32_t dk2::CWorld::fun_5090C0(int *position) {
+    const uint8_t *const world = (const uint8_t *) this;
+    const int x = position[0] >> 12, y = position[1] >> 12;
+    // +0x9F2: the holder of the navigation bytes, +0x8 the length of a row, +0x10 the bytes
+    const uint8_t *const holder = *(const uint8_t *const *) (world + 0x9F2);
+    if (patch::map_edge_guard::enabled) {
+        // +0x9E6, +0x9EA: the size of the map in tiles, as testCoordsInBounds (00509090) reads it
+        if ((uint32_t) x >= *(const uint32_t *) (world + 0x9E6) || (uint32_t) y >= *(const uint32_t *) (world + 0x9EA)) return 1;
+        if (!holder || !*(const uint8_t *const *) (holder + 0x10) || x >= *(const int *) (holder + 0x8)) return 1;
+    }
+    const uint8_t *const bytes = *(const uint8_t *const *) (holder + 0x10);
+    return (bytes[y * *(const int *) (holder + 0x8) + x] >> 3) & 1;
+}
+
 BOOL dk2::CWorld::checkAllowObjectToDrop_509340(
         int x,
         int y,
@@ -277,16 +297,25 @@ BOOL dk2::CWorld::checkAllowObjectToDrop_509340(
 int dk2::CWorld::saveToFile(const char *path) {
     int status;
     MyFile_Disc *file = nullptr;
-    if(*MyFile_Disc_create(&status, &file, path, 0xC0000030) < 0) return 0;
-    this->saveAllToTbDiscFile(&file);
+    if(*MyFile_Disc_create(&status, &file, path, 0xC0000030) < 0) {
+        // hook::SAVE_RESULT
+        patch::modules::saveResult(path, false);
+        return 0;
+    }
+    // the game ignores what the writer returns and reports success; SAVE_RESULT tells the truth
+    const bool flameWritten = this->saveAllToTbDiscFile(&file) != 0;
     MyFile_Disc_delete(&status, file);
     patch::autosave::updateLastAutoSaveTime();
+    // hook::SAVE_RESULT
+    patch::modules::saveResult(path, flameWritten);
     return 1;
 }
 int dk2::CWorld::loadFromFile(const char *a2_savePath) {
     int status;
     Pos2i v9 = {0, 0};
     static_MyInputManagerCb_setCursorIconAndDraw(&status, 0, 0, &v9);
+    // the world's tick counter before the load, for LOAD_RESULT
+    const uint32_t flameTickBefore = patch::modules::listening(FLAME_EVENT_LOAD_RESULT) ? this->getGameTick() : 0;
 
     this->showLoadingScreen();
     if (this->is_surface_filled) {
@@ -303,7 +332,11 @@ int dk2::CWorld::loadFromFile(const char *a2_savePath) {
     } else {
         this->v_fun_510730((int)sub_510790, (int)this);
     }
-    bool v3_failedToload = this->v_fun_50E920_loadsaveFile((int)a2_savePath) == 0;
+    bool v3_failedToload;
+    {
+        patch::keep_saved_keepers::Hold hold;  // the save, not the last lobby, says who plays
+        v3_failedToload = this->v_fun_50E920_loadsaveFile((int)a2_savePath) == 0;
+    }
     int buf_field_A3A3 = this->buf_field_A3A3;
     if (v3_failedToload) {
         if (buf_field_A3A3) {
@@ -320,6 +353,8 @@ int dk2::CWorld::loadFromFile(const char *a2_savePath) {
             CNetworkCommunication_instance.fun_524050(1, 0);
         char Buffer[292];
         sprintf(Buffer, "Failed to load saved game (%s)", a2_savePath);
+        // hook::LOAD_RESULT
+        patch::modules::loadResult(a2_savePath, false, true, flameTickBefore);
         return 0;
     }
     patch::autosave::updateLastAutoSaveTime();
@@ -333,6 +368,8 @@ int dk2::CWorld::loadFromFile(const char *a2_savePath) {
     }
     this->v_sub_509820();
     this->fA3AF = 0;
+    // hook::LOAD_RESULT: the world is exchanged; in a network game the resynchronization goes on below
+    patch::modules::loadResult(a2_savePath, true, true, flameTickBefore);
     if (MyResources_instance.gameCfg.useFe_playMode != 3)
         return 1;
     CNetworkCommunication_instance.fun_524050(1, 0);

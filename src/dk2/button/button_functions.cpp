@@ -12,6 +12,7 @@
 #include "dk2/text/TbMBStringVTag.h"
 #include "dk2_functions.h"
 #include "dk2_globals.h"
+#include "patches/keep_skirmish_speed.h"
 #include "patches/logging.h"
 #include "weanetr_dll/MLDPlay.h"
 
@@ -723,6 +724,7 @@ int __cdecl dk2::CButton_handleLeftClick_changeMenu(uint32_t idx, int command, C
             MyResources_instance.gameCfg.hasSaveFile = 0;
             MyResources_instance.playerCfg.mgIntroSwitch = 45;
             comp->applyLevelVariables();
+            patch::keep_skirmish_speed::matchStarts();
             comp->gotoComponent(&CGameComponent_instance);
         } break;
         case 92:

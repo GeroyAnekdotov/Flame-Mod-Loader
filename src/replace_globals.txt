@@ -72,6 +72,7 @@
 00506B70 int MyManufactureList::getPercentCompleted(uint16_t)
 
 # CWorld
+005090C0 uint32_t CWorld::fun_5090C0(int *)
 00509340 BOOL CWorld::checkAllowObjectToDrop_509340(int, int, uint16_t, int)
 0050FD10 int CWorld::saveToFile(const char *)
 0050FD70 int CWorld::loadFromFile(const char *)

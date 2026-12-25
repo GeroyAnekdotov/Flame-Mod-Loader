@@ -9,6 +9,7 @@
 #include <sstream>
 #include <iostream>
 #include "win32_gui_layout.h"
+#include <flame_loader_info.h>
 
 #define FlameException_title _T("DK2-Flame exception")
 #define FlameException_class _T("DK2-Flame-ExceptionWindow")
@@ -29,9 +30,9 @@ gui::label_elem_t Label1(L"Crash info:", WS_VISIBLE | WS_TABSTOP);
 gui::label_elem_t Label2(L"You can attach debugger to game process and rethrow exception for reason investigation",
                          WS_VISIBLE | WS_TABSTOP | SS_CENTER);
 gui::label_elem_t Label3(
-        L"or you can copy the crash info and open the issue if it hasn't already been opened before",
+        L"or you can copy the crash info. This is Flame with the Mod Loader " FLAME_LOADER_VERSION L", not an official Flame",
         WS_VISIBLE | WS_TABSTOP | SS_CENTER);
-gui::edit_elem_t Label4(L"https://github.com/DiaLight/Flame/issues",
+gui::edit_elem_t Label4(L"" FLAME_LOADER_REPORT,
                         WS_VISIBLE | WS_TABSTOP | ES_READONLY | ES_CENTER);
 
 struct : gui::layout_t {

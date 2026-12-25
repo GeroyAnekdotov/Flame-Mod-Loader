@@ -16,6 +16,7 @@
 #include "gog_patch.h"
 #include "patches/inspect_tools.h"
 #include "patches/micro_patches.h"
+#include "patches/modules.h"
 #include "patches/original_compatible.h"
 #include "tools/bug_hunter.h"
 #include "tools/command_line.h"
@@ -25,6 +26,7 @@
 #include "dk2_research.h"
 #endif
 #include "alternative_resources.h"
+#include "loaded_mods.h"
 #include "patches/protocol_dump.h"
 #include "patches/welcome_window/welcome_window.h"
 #include "patches/wine_support.h"
@@ -61,6 +63,7 @@ void patch::flameInit(int argc, const char **argv) {
     command_line_init(argc, argv);
     initConsole(false);
     bug_hunter::init();
+    patch::modules::registerOptions();  // before the help and before the configuration is read
 
     if (cmdl::hasFlag("h") || cmdl::hasFlag("help") || cmdl::hasFlag("-help")) {
         initConsole();
@@ -90,11 +93,14 @@ void patch::flameInit(int argc, const char **argv) {
         flame_config::load(config);
     }
 
+    // DKII-DX.EXE -settings: the settings of the launcher without the launcher and without the game, for a mod manager
+    const bool onlySettings = cmdl::hasFlag("settings");
     auto skipLauncher = flame_config::get_cmdl_option(o_skip_launcher.path);
-    if(skipLauncher.ty != flame_config::VT_Boolean || !skipLauncher.bool_value) {
+    if(onlySettings || skipLauncher.ty != flame_config::VT_Boolean || !skipLauncher.bool_value) {
         patch::welcome_window::welcome_data_t res;
         res.win32_class_name = L"Flame_win32";
-        res.win32_title = L"DungeonKeeper 2 Flame";
+        res.win32_title = onlySettings ? L"DungeonKeeper 2 Flame - settings" : L"DungeonKeeper 2 Flame";
+        res.only_settings = onlySettings;
         res.win32_size = {400, 600};
         patch::welcome_window::imgui_main(res);  // long blocking call
         if(!res.play) {
@@ -130,9 +136,12 @@ void patch::flameInit(int argc, const char **argv) {
     bug_hunter::init_keyWatcher();
 #endif
     if(*o_gog_enabled) gog::patch_init();
+    patch::modules::init();
+    patch::loaded_mods::init();
 }
 
 void patch::flameCleanup() {
+    patch::modules::shutdown();
 #if __has_include(<dk2_research.h>)
     bug_hunter::stop_keyWatcher();
 #endif

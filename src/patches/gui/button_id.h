@@ -16,6 +16,11 @@ namespace dk2 {
         BID_CustomCampaign_Back,
         BID_CustomCampaign_Apply,
 
+        BID_Main_LoadedMods,
+        BID_LoadedMods_List,
+        BID_LoadedMods_Next,
+        BID_LoadedMods_Back,
+
     };
 
 }

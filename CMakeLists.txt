@@ -72,13 +72,21 @@ if(USE_CONFIGURE_DATE)
   string(TIMESTAMP CONFIGURE_DATE "%y%m%d")
 endif ()
 
+include(module_api/loader_info.cmake)
 include(resources/CMakeLists.txt)
+
+if(MSVC)
+  # no folder of the building computer in the DLLs (__FILE__, std::source_location)
+  file(TO_NATIVE_PATH "${CMAKE_HOME_DIRECTORY}/" FLAME_SOURCE_ROOT)
+  add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/d1trimfile:${FLAME_SOURCE_ROOT}>")
+endif()
 
 set(OUTPUT_VERSION "${VER_PRODUCT_NUMBER}.${VER_PRODUCT_VERSION}.${VER_BUILD_NUMBER}")
 if(CONFIGURE_DATE)
   string(APPEND OUTPUT_VERSION "-${CONFIGURE_DATE}")
 endif ()
 
+add_subdirectory(module_api)
 add_subdirectory(mapping)
 add_subdirectory(tools)
 add_subdirectory(libs)

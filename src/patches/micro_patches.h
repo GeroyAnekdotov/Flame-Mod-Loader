@@ -42,6 +42,10 @@ namespace backstab_fix {
     extern bool enabled;
 }
 
+namespace map_edge_guard {
+    extern bool enabled;
+}
+
 namespace workshop_manufacture_build_time_fix {
     extern bool enabled;
 }
@@ -147,6 +151,10 @@ namespace multi_interface_fix {
     void replaceLocalIp(struct hostent *hostent, ULONG &ipv4);
     void replaceConnectAddress(DWORD &ipv4, net::MySocket &to);
 }
+
+// One of the switches above by the name of its namespace: 1 on, 0 off, -1 unknown name.
+// For modules (FlameHost::flame_switch).
+int switchByName(const char *name);
 
 }  // namespace patch
 

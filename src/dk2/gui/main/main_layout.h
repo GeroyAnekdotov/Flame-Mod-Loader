@@ -48,6 +48,7 @@ enum MainWindowId {
 
     // flame patch
     MWID_SinglePlayer_CustomCampaign = 50,
+    MWID_LoadedMods = 51,
 };
 
 dk2::WindowCfg **main_layout();

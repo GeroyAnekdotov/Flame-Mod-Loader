@@ -1,6 +1,7 @@
 //
 // Created by DiaLight on 5/29/2025.
 //
+#include <patches/modules.h>
 #include <dk2/button/CButton.h>
 #include <dk2/button/CListBox.h>
 #include <dk2/button/CVerticalSlider.h>
@@ -205,7 +206,9 @@ char dk2::CFrontEndComponent::renderButtonsText_5329A0(
     g_FontObj1_instance.reset_f10(&status);
     unsigned __int8 btnsCount;
     for (btnsCount = 0; f66_buttons; btnsCpy = f66_buttons) {
-        auto *f24_renderFun = (char (__cdecl *)(CButton *, CFrontEndComponent *)) f66_buttons->f24_renderFun;
+        // a button is known by its render function: look through the wrappers of modules
+        auto *f24_renderFun = (char (__cdecl *)(CButton *, CFrontEndComponent *))
+            patch::modules::frontendOriginal(a2_bufElementsCount, f66_buttons->f70_id, (void *) f66_buttons->f24_renderFun);
         if ((f24_renderFun == CClickButton_render_532670 || f24_renderFun == CButton_render_541F50)
             && f66_buttons->f6F_kind == 7
             && f66_buttons->f2C_textId) {
@@ -263,6 +266,8 @@ char dk2::CFrontEndComponent::renderButtonsText_5329A0(
         }
         f66_buttons = f66_buttons->f78_next;
     }
+    // hook::FRONTEND_LABELS: modules append to Flame's copy of the list; the first new picture is btnsCount
+    a4_curBtnInfo = (RenderButtonTextInfo *) patch::modules::frontendLabels(a2_bufElementsCount, a4_curBtnInfo, btnsCount);
     RenderButtonTextInfo *v22_curBtnInfo = a4_curBtnInfo;
     if (a4_curBtnInfo && a4_curBtnInfo->btnId) {
         do {
@@ -504,7 +509,9 @@ char dk2::CFrontEndComponent::bakeButton(int a2_wndId, unsigned __int8 x16Idx, i
         _buttons;
         _buttons = _buttons->f78_next
     ) {
-        if ((char (__cdecl *)(CButton *, CFrontEndComponent *)) _buttons->f24_renderFun != CClickButton_render_532670) continue;
+        // a button is known by its render function: look through the wrappers of modules
+        if ((char (__cdecl *)(CButton *, CFrontEndComponent *)) patch::modules::frontendOriginal(
+                a2_wndId, _buttons->f70_id, (void *) _buttons->f24_renderFun) != CClickButton_render_532670) continue;
         if (_buttons->f6F_kind != BT_CClickButton) continue;
         if (_buttons->f2C_textId == 0) continue;
 

@@ -1,0 +1,99 @@
+# The texts of the Flame Mod Loader for the player, in English: the messages of the loader (PATCH.dll)
+# and, in [mods] at the end, the list of loaded mods in the game (Flame.dll).
+#
+# This file is also built into both files. Without it, or without one of its lines, the loader shows
+# the text it was built with, so a message is never lost.
+#
+# To change a message, change its text here.
+# To translate the messages, copy this file to <language>.toml in this folder (de.toml, ru.toml, ...),
+# translate the texts, and name the language in flame\config.toml:
+#
+#     [flame]
+#     language = "ru"
+#
+# Rules of these files:
+#   - One text on one line:  name = "text". Save the file as UTF-8.
+#   - In a text, \n starts a new line, \" is a quotation mark and \\ is a backslash.
+#   - A word in braces, such as {file}, is filled in by the loader. Keep every one of them; they may
+#     be moved inside the text. A translation that leaves one out is not used.
+#   - A line that is missing, empty or not understood is shown in English.
+#   - A line that starts with # is a note.
+
+[loader]
+title = "Flame loader error"
+no_folder = "Failed to create flame directory"
+failed = "Load Flame failed"
+
+# The game's program file is not the one Flame was made for.
+[executable]
+title = "Flame cannot start with this game executable"
+other = "{file}\nis not the Dungeon Keeper II executable this Flame was made for (version 1.7)."
+other_unnamed = "The game executable\nis not the Dungeon Keeper II executable this Flame was made for (version 1.7)."
+not_at_base = "What differs: it is not loaded at address 00400000."
+no_header = "What differs: it has no program header."
+not_32_bit = "What differs: it is not a 32-bit program."
+references = "{different} of the {references} places Flame would rewrite hold something else (the first at {address})."
+changed_in_memory = "The file itself is a tested one ({name}), so another program has changed the game in memory before Flame."
+sha256 = "SHA-256 of the file: {sha256}"
+nothing_changed = "Nothing was changed. The game cannot start with Flame."
+
+# Windows did not let Flame change the game in memory.
+[write]
+title = "Flame could not patch the game"
+nothing = "Windows refused a change of memory that Flame needs (address {address}, {size} bytes, Windows error {error}).\n\nNothing was changed. The game cannot start with Flame.\nNo file was changed."
+partly = "Windows refused a change of memory that Flame needs (address {address}, {size} bytes, Windows error {error}).\n\nThe game is partly patched in memory and cannot run like this. The game cannot start with Flame.\nNo file was changed."
+
+# The files of flame\modules. One window lists every reason, and ends with one of the last two texts.
+[modules]
+title = "Flame modules cannot be loaded"
+too_many = "{folder} holds {count} modules. At most {max} can be loaded."
+not_a_dll = "{file} is not a 32-bit DLL that can be loaded (error {error})."
+not_a_module = "{file} is not a Flame module: it does not export \"{export}\"."
+other_interface = "{file} was built for module interface {theirs}. This Flame has module interface {ours}."
+id_malformed = "{file} has a malformed module descriptor (an id is 1 to {max} characters of a-z 0-9 _ - .)."
+host_slot = "{file} has a malformed module descriptor (its host slot is outside the module)."
+other_build = "Module \"{module}\" ({file}) was built for another Flame and cannot be used with this one.\n  module: revision {module_revision}, interface {module_interface}, compiler {module_compiler}\n  Flame:  revision {flame_revision}, interface {flame_interface}, compiler {flame_compiler}"
+other_compiler = "Module \"{module}\" ({file}) was built with a compiler this Flame does not support (version {compiler}).\nA module is built with Visual Studio 2022 (compiler versions {min} to {max})."
+options_malformed = "{file} has a malformed module descriptor (its options are outside the module, or more than {max})."
+option_name = "{file} declares an option with a malformed name (1 to {max} characters of a-z 0-9 _ -)."
+option_malformed = "{file} declares the option \"{option}\" with a malformed type, default or description."
+option_twice = "{file} declares the option \"{option}\" twice."
+export_unknown = "Module \"{module}\" ({file}) exports {name}, which is not a function of DKII-DX.exe known to this Flame.\nA module exports only \"{export}\" and the functions it replaces."
+imports_malformed = "Module \"{module}\" ({file}) has a malformed import table."
+import_loader = "Module \"{module}\" ({file}) imports from PATCH.dll, Flame's loader. A module must not."
+import_module = "Module \"{module}\" ({file}) imports from {dll}, another file of {folder}. Modules do not import from each other."
+import_number = "Module \"{module}\" ({file}) imports from {dll} by number (#{number}). Flame can only bind imports by name."
+import_unknown_game = "Module \"{module}\" ({file}) imports {name} from the game, which this Flame does not know."
+import_flame_own = "Module \"{module}\" ({file}) imports {name} from Flame.dll, which is not part of the game Flame implements.\nA module reaches Flame's own services through the host table."
+import_flame_missing = "Module \"{module}\" ({file}) imports {name} from Flame.dll, but Flame does not implement it."
+same_id = "Two modules have the id \"{module}\": {file} and {other_file}."
+same_function = "Two modules replace the same game function, and only one can:\n  {address} {name}\n  claimed by \"{module}\" ({file}) and by \"{other_module}\" ({other_file})\nRemove one of the two files from {folder}"
+no_support = "flame\\Flame.dll has no module support of this version, but flame\\modules holds modules."
+other_flame_dll = "PATCH.dll and flame\\Flame.dll are from different builds of Flame.\n  PATCH.dll: revision {loader_revision}, interface {loader_interface}\n  Flame.dll: revision {flame_revision}, interface {flame_interface}"
+not_hot_patchable = "Module \"{module}\" replaces {address} {name}, which Flame implements itself,\nbut this Flame.dll cannot redirect that function (it was not built hot-patchable)."
+shared_code = "Module \"{module}\" replaces {address} {name}, but in this Flame.dll that function shares its code with {other_name}."
+not_loaded = "Module \"{module}\" ({file}) could not be loaded (error {error})."
+imports_changed = "Module \"{module}\": its imports from the game cannot be read as they were when the file was inspected."
+import_unknown = "Module \"{module}\" imports {name}, which this Flame does not know."
+import_not_exported = "Module \"{module}\" imports {name}, which Flame should implement but does not export."
+write_refused = "Windows refused a change of memory that the modules need (address {address}, {size} bytes, Windows error {error})."
+nothing_applied = "No replacement of a module was applied. The game cannot start with this set of modules."
+partly_patched = "The game is partly patched in memory and cannot run like this. The game cannot start with this set of modules."
+
+# The list "Loaded mods" of the main menu.
+[mods]
+title = "Loaded mods"
+button = "Loaded mods ({count})"
+none = "No mods are installed."
+next_page = "Page {page} of {pages}: next"
+kind_module = "Module"
+kind_resources = "Resource pack"
+kind_both = "Module and resources"
+kind_files = "Files of the game"
+loaded = "Loaded"
+active = "Active"
+installed = "Installed"
+disabled = "Disabled"
+failed_module = "Failed: module not loaded"
+failed_folder = "Failed: folder missing"
+failed_not_in_use = "Failed: not in use"

@@ -3,6 +3,7 @@
 //
 
 #include "alternative_resources.h"
+#include <algorithm>
 #include <ranges>
 #include "dk2_functions.h"
 #include "dk2_globals.h"
@@ -13,12 +14,13 @@
 #define fs_log(fmt, ...)
 
 
+static const char kSuggested[] = "Quuz_AudioFix;LevelFixes;Quuz_UniqueBatTex";
 flame_config::define_flame_option<std::string> o_altResources(
     "flame:alt-resources", flame_config::OG_Config,
     "Alternative resources list of directory names\n"
     "in flame/resources/ path separated by ';' char\n"
     "example: dir2;dir2;dir3",
-    "Quuz_AudioFix;LevelFixes;Quuz_UniqueBatTex"
+    kSuggested
 );
 
 namespace {
@@ -78,6 +80,13 @@ void patch::alternative_resources::init() {
         MyDir_CFileManager_addDirDiscf(&status, &myres.textureFileMan, "%sdata\\Texture", resDir);
         MyDir_CFileManager_addDirDiscf(&status, &myres.paletteFileMan, "%sdata\\palette", resDir);
     }
+}
+
+const std::vector<std::string> &patch::alternative_resources::packs() { return g_resources; }
+
+bool patch::alternative_resources::suggested(const std::string &name) {
+    const auto names = split(kSuggested, ";");
+    return std::find(names.begin(), names.end(), name) != names.end();
 }
 
 bool patch::alternative_resources::tryUse(char *outPath, int outSize, const char *fileName) {

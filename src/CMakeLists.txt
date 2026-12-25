@@ -2,9 +2,9 @@ set(TARGET flame)
 
 set(RESOURCES_FILE ${CMAKE_CURRENT_BINARY_DIR}/resources.rc)
 set(WELCOME__HEADER ${CMAKE_CURRENT_LIST_DIR}/patches/welcome_window/resources/resources.h)
-set(WELCOME__MAIN_BACKGROUND ${CMAKE_CURRENT_LIST_DIR}/patches/welcome_window/resources/main_background.png)
+set(WELCOME__MAIN_BACKGROUND ${CMAKE_HOME_DIRECTORY}/module_api/art/settings_background.png)
 set(VER_PRODUCT_NAME "DKII Flame")
-set(VER_DESCRIPTION "DKII Flame unofficial patches v${OUTPUT_VERSION}")
+set(VER_DESCRIPTION "DKII Flame unofficial patches v${OUTPUT_VERSION}, with the Flame Mod Loader")
 configure_file(
         ${CMAKE_CURRENT_LIST_DIR}/resources.rc.in
         ${RESOURCES_FILE}
@@ -36,6 +36,7 @@ add_library(${TARGET} SHARED
         dk2/RegKey.cpp
         dk2/MyComputerPlayer.cpp
         dk2/CRoom.cpp
+        dk2/room_type.cpp
         dk2/CBridge.cpp
         dk2/CCamera.cpp
         dk2/CWorld.cpp
@@ -128,6 +129,9 @@ add_library(${TARGET} SHARED
         patches/replace_mouse_dinput_to_user32.cpp
         patches/use_wheel_to_zoom.cpp
         patches/micro_patches.cpp
+        patches/modules.cpp
+        patches/keep_saved_keepers.cpp
+        patches/keep_skirmish_speed.cpp
         patches/game_version_patch.cpp
         patches/logging.cpp
         patches/inspect_tools.cpp
@@ -142,6 +146,8 @@ add_library(${TARGET} SHARED
         patches/wine_support.cpp
         patches/show_wireframe.cpp
         patches/alternative_resources.cpp
+        patches/loaded_mods.cpp
+        ${CMAKE_HOME_DIRECTORY}/tools/flame_loader/text.cpp  # the reader of flame/text, for the texts of patches/loaded_mods.cpp
 
         patches/big_resolution_fix/expand_surf_idx_array.cpp
         patches/big_resolution_fix/big_resolution_fix.cpp
@@ -170,7 +176,10 @@ add_library(${TARGET} SHARED
 
         ${RESOURCES_FILE}
         )
-target_include_directories(${TARGET} PRIVATE ${CMAKE_CURRENT_LIST_DIR} gog_patch_dll)
+target_include_directories(${TARGET} PRIVATE ${CMAKE_CURRENT_LIST_DIR} gog_patch_dll
+        ${CMAKE_HOME_DIRECTORY}  # tools/flame_loader/text.h
+        ${CMAKE_BINARY_DIR}/tools/flame_loader  # text_en.inc, written there when CMake runs
+)
 target_compile_definitions(${TARGET} PRIVATE
         DIRECTINPUT_VERSION=0x0500
         DIRECT3D_VERSION=0x0600
@@ -184,6 +193,7 @@ set_source_files_properties(
 )
 target_link_libraries(${TARGET} PRIVATE
         dkii_genlib dkii_exe_api
+        flame_module_api  # module seam
 #        gog_patch_dll
 
         # dk2 specific libs
@@ -222,7 +232,10 @@ target_compile_options(${TARGET} PRIVATE
         /Zc:threadSafeInit-
 #        /Oy  # Frame-Pointer Omission
         /Zi  # Produces a separate PDB file that contains all the symbolic debugging information
+        /hotpatch  # module seam: a module can take over a function Flame implements
 )
+# module seam: five spare bytes before every function, and no two functions folded into one body
+target_link_options(${TARGET} PRIVATE /FUNCTIONPADMIN:5 /OPT:NOICF)
 target_link_options(${TARGET} PRIVATE /debug)  # generate pdb to extract FPO and mapping with release builds
 target_link_options(${TARGET} PRIVATE /MAP)
 target_link_options(${TARGET} PRIVATE /OPT:NOREF)
@@ -232,8 +245,8 @@ set_target_properties(${TARGET} PROPERTIES OUTPUT_NAME "${OUTPUT_NAME}")
 
 
 install(FILES $<TARGET_FILE:${TARGET}> DESTINATION "flame")
+target_link_options(${TARGET} PRIVATE /PDBALTPATH:${OUTPUT_NAME}.pdb)  # no folder of the building computer in the DLL
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    target_link_options(${TARGET} PRIVATE /PDBALTPATH:${OUTPUT_NAME}.pdb)
     install(FILES $<TARGET_PDB_FILE:${TARGET}> DESTINATION "flame")
     target_link_options(${TARGET} PRIVATE /ILK:${CMAKE_CURRENT_BINARY_DIR}/${OUTPUT_NAME}.ilk)  # dont put ilk to bin dir
 endif()

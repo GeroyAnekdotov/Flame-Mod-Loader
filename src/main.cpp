@@ -9,6 +9,7 @@
 #include "dk2_globals.h"
 #include "patches/inspect_tools.h"
 #include "patches/micro_patches.h"
+#include "patches/modules.h"
 #include "patches/original_compatible.h"
 
 #include "dk2/engine/game_engine.h"
@@ -83,6 +84,7 @@ bool dk2::dk2_main2() {
             cmd_flag_FrontEnd3D_unk7 = 1;
         }
         // hook::ALL_READY_TO_START
+        patch::modules::fire(FLAME_EVENT_ALL_READY_TO_START);
         patch::screen_resolution::patchGameWindowResolution();
         CComponent *cur = &CGameComponent_instance;
         while (cur != nullptr) {

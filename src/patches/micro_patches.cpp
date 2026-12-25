@@ -2,6 +2,7 @@
 // Created by DiaLight on 20.07.2024.
 //
 
+#include <cstring>
 #include <WinSock2.h>
 #include <WS2tcpip.h>
 #include "micro_patches.h"
@@ -17,6 +18,8 @@
 #include "logging.h"
 #include "tools/command_line.h"
 #include "inspect_tools.h"
+#include "keep_saved_keepers.h"
+#include "keep_skirmish_speed.h"
 
 
 bool patch::modern_windows_support::enabled = true;
@@ -26,6 +29,7 @@ bool patch::control_windowed_mode::enabled = false;
 bool patch::force_32bit_everything::enabled = true;
 bool patch::disable_bonus_damage::enabled = false;
 bool patch::backstab_fix::enabled = true;
+bool patch::map_edge_guard::enabled = true;
 bool patch::workshop_manufacture_build_time_fix::enabled = true;
 bool patch::response_to_threat_fix::enabled = true;
 bool patch::blocking_response_to_threat_fix::enabled = true;
@@ -253,4 +257,45 @@ void patch::multi_interface_fix::replaceConnectAddress(_Inout_ DWORD &ipv4, net:
         );
         ipv4 = mostSimilar;
     }
+}
+
+int patch::switchByName(const char *name) {
+#define FLAME_SWITCH(NAME) {#NAME, &patch::NAME::enabled}
+    static const struct { const char *name; const bool *enabled; } switches[] = {
+        FLAME_SWITCH(modern_windows_support),
+        FLAME_SWITCH(use_cwd_as_dk2_home_dir),
+        FLAME_SWITCH(notify_another_instance_is_running),
+        FLAME_SWITCH(control_windowed_mode),
+        FLAME_SWITCH(force_32bit_everything),
+        FLAME_SWITCH(disable_bonus_damage),
+        FLAME_SWITCH(backstab_fix),
+        FLAME_SWITCH(workshop_manufacture_build_time_fix),
+        FLAME_SWITCH(response_to_threat_fix),
+        FLAME_SWITCH(blocking_response_to_threat_fix),
+        FLAME_SWITCH(print_game_start_errors),
+        FLAME_SWITCH(creatures_setup_lair_fix),
+        FLAME_SWITCH(wooden_bridge_burn_fix),
+        FLAME_SWITCH(max_host_port_number_fix),
+        FLAME_SWITCH(increase_zoom_level),
+        FLAME_SWITCH(fix_chat_buffer_invalid_memory_access),
+        FLAME_SWITCH(hero_party_spawn_limit_fix),
+        FLAME_SWITCH(drop_thing_from_hand_fix),
+        FLAME_SWITCH(sleeping_possession_fix),
+        FLAME_SWITCH(while_without_syscall_fix),
+        FLAME_SWITCH(display_incompatible_reason),
+        FLAME_SWITCH(buffer_overrun_fix),
+        FLAME_SWITCH(null_surf_fix),
+        FLAME_SWITCH(use_wasd_by_default_patch),
+        FLAME_SWITCH(skippable_title_screen),
+        FLAME_SWITCH(multi_interface_fix),
+        FLAME_SWITCH(map_edge_guard),
+    };
+#undef FLAME_SWITCH
+    for (const auto &entry : switches) {
+        if (strcmp(entry.name, name) == 0) return *entry.enabled ? 1 : 0;
+    }
+    // switches of the configuration file, not of the build
+    if (strcmp(name, "keep_saved_keepers") == 0) return patch::keep_saved_keepers::isEnabled() ? 1 : 0;
+    if (strcmp(name, "keep_skirmish_speed") == 0) return patch::keep_skirmish_speed::isEnabled() ? 1 : 0;
+    return -1;
 }

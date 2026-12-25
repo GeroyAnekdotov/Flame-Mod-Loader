@@ -22,6 +22,8 @@
 #include "dk2/entities/CCreatureExtended.h"
 #include "dk2/math/int_float.h"
 #include "patches/micro_patches.h"
+#include "patches/keep_saved_keepers.h"
+#include "patches/modules.h"
 #include "patches/replace_mouse_dinput_to_user32.h"
 #include "patches/protocol_dump.h"
 #include "dk2/engine/game_engine.h"
@@ -86,6 +88,7 @@ dk2::CComponent *dk2::CGameComponent::mainGuiLoop() {
         }
     }
 
+    const bool flameFromSave = MyResources_instance.gameCfg.hasSaveFile != 0;  // the loader may clear it
     if (MyResources_instance.gameCfg.hasSaveFile) {
         if (patch::buffer_overrun_fix::enabled) {
             char* SavFile = MyResources_instance.gameCfg.getSavFile();
@@ -98,8 +101,14 @@ dk2::CComponent *dk2::CGameComponent::mainGuiLoop() {
             CWorld_instance.showLoadingScreen();
             CWorld_instance.releaseSurface();
             CWorld_instance.fun_511180();
-            int v4 = CWorld_instance._loadSaveFile((int) v41);
+            int v4;
+            {
+                patch::keep_saved_keepers::Hold hold;  // the save, not the last lobby, says who plays
+                v4 = CWorld_instance._loadSaveFile((int) v41);
+            }
             CWorld_instance.fun_5111E0();
+            // hook::LOAD_RESULT
+            patch::modules::loadResult(v41, v4 != 0, false, 0);
             if (!v4)
                 return NULL;
         } else {
@@ -113,8 +122,14 @@ dk2::CComponent *dk2::CGameComponent::mainGuiLoop() {
             CWorld_instance.showLoadingScreen();
             CWorld_instance.releaseSurface();
             CWorld_instance.fun_511180();
-            int v4 = CWorld_instance._loadSaveFile((int) v41);
+            int v4;
+            {
+                patch::keep_saved_keepers::Hold hold;  // the save, not the last lobby, says who plays
+                v4 = CWorld_instance._loadSaveFile((int) v41);
+            }
             CWorld_instance.fun_5111E0();
+            // hook::LOAD_RESULT
+            patch::modules::loadResult(v41, v4 != 0, false, 0);
             if (!v4)
                 return NULL;
         }
@@ -186,9 +201,15 @@ dk2::CComponent *dk2::CGameComponent::mainGuiLoop() {
         g_paletteEntries[0].peRed,
         0xFF, 0});
     patch::autosave::updateLastAutoSaveTime();
+    FlameLoopInfo flameLoop = patch::modules::beginLoop(
+        MyResources_instance.gameCfg.useFe3d ? FLAME_LOOP_FRONTEND
+            : MyResources_instance.gameCfg.useFe2d_unk1 ? FLAME_LOOP_OTHER : FLAME_LOOP_LEVEL,
+        MyResources_instance.gameCfg.useFe_playMode, flameFromSave);
     // hook::BEFORE_GAME_LOOP
+    patch::modules::fire(FLAME_EVENT_BEFORE_GAME_LOOP, &flameLoop);
     while (!this->exit_flag) {
         // hook::TICK_GAME_LOOP
+        patch::modules::fire(FLAME_EVENT_TICK_GAME_LOOP, &flameLoop);
 #if __has_include(<dk2_research.h>)
         research::tick();
 #endif
@@ -242,6 +263,12 @@ dk2::CComponent *dk2::CGameComponent::mainGuiLoop() {
             if (MyResources_instance.gameCfg.useFe3d)
                 CFrontEndComponent_instance.draw2dGui();
         }
+        // hook::FRAME_DRAWN
+        if (patch::modules::listening(FLAME_EVENT_FRAME_DRAWN)) {
+            FlameFrame frame = {sizeof(FlameFrame), &flameLoop, needBlt ? 1u : 0u,
+                                MyResources_instance.gameCfg.useFe2d_unk1 ? nullptr : (void *) &this->gameSession};
+            patch::modules::fire(FLAME_EVENT_FRAME_DRAWN, &frame);
+        }
         if (needBlt) {
             MyWindow_instance.prepareScreen();
             if (MyResources_instance.video_settings.selected_3D_engine != 4)
@@ -268,6 +295,7 @@ dk2::CComponent *dk2::CGameComponent::mainGuiLoop() {
         }
     }
     // hook::AFTER_GAME_LOOP
+    patch::modules::fire(FLAME_EVENT_AFTER_GAME_LOOP, &flameLoop);
     if (!MyResources_instance.gameCfg.useFe2d_unk1) {
         CCamera* pCamera = this->gameSession.pBridge->v_fD0_getCamera();
         Vec3i pos;

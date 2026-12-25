@@ -1,6 +1,7 @@
 //
 // Created by DiaLight on 26.07.2024.
 //
+#include <patches/modules.h>
 #include "dk2/MyDxKeyboard.h"
 #include "dk2/ControlKeysUpdater.h"
 #include "dk2/MouseRgbDxAction.h"
@@ -10,6 +11,12 @@
 int dk2::MyDxKeyboard::processKeyboardData(int a2) {
     int result = a2 - 1;
     for (DIDEVICEOBJECTDATA *i = this->f2C_pdevObjArr; a2; --a2) {
+        // hook::KEYBOARD: a module may keep a key transition from the game
+        if (patch::modules::keyboard((uint8_t) i->dwOfs, (i->dwData & 0x80) != 0, i->dwTimeStamp)) {
+            ++i;
+            result = a2 - 1;
+            continue;
+        }
         MouseRgbDxAction *action = this->listKb.getOrCreateUnhandled();
         char f4_dwData = i->dwData;
         int f8_dwTimeStamp = i->dwTimeStamp;
