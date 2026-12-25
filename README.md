@@ -9,6 +9,26 @@ those can be installed at a time. With the Mod Loader a mod is a DLL of its own,
 > `f6e2a3d` and keeps Flame's whole history. It is not an official Flame: please report problems here, not to DiaLight.
 > Flame's own description is in [docs/flame/readme.md](docs/flame/readme.md).
 
+## Screenshots
+
+**The Mod Manager with several active mods**
+
+![Flame Mod Manager with four enabled mods and the line "All enabled mods are compatible"](docs/screenshots/1-mod-manager.png)
+
+**The actions of a mod, and the configurator of Advanced AI Overhaul (AAO)**
+
+![The menu "Actions" of a mod in front of AAO's settings window](docs/screenshots/2-actions-and-aao-configurator.png)
+
+**"Loaded mods" in the game's main menu**
+
+![The list of loaded mods in the main menu of Dungeon Keeper II](docs/screenshots/3-loaded-mods.png)
+
+**A Skirmish match with AAO, its Observer HUD and the Quuz HD textures**
+
+![A dungeon with HD textures and the Observer HUD in the upper right corner](docs/screenshots/4-skirmish-aao-quuz-hd.png)
+
+The HD textures are the texture pack Quuz_HD by **Quuz**. AAO and Quuz_HD are separate mods and not part of this project's downloads.
+
 ## For players
 
 1. Download `FlameModLoader-0.4.0.zip` from the [releases](https://github.com/GeroyAnekdotov/Flame-Mod-Loader/releases) and unpack it into a folder
